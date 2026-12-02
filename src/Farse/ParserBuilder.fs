@@ -10,6 +10,10 @@ module ParserBuilder =
 
         member inline _.ReturnFrom(x) = x
 
+        member inline _.Source(x:Parser<'a>) = x
+
+        member inline _.Source(x:Result<'a, string>) = fromResult x
+
         member inline _.Zero() = from ()
 
         member inline _.Combine(a:Parser<unit>, b) = bind (fun () -> b) a
@@ -189,7 +193,7 @@ module ParserBuilder =
     ///             do! "z" &amp;= Parse.unit
     /// &#160;
     ///             if x = 0 then
-    ///                 do! Parser.fail "Parser failed."
+    ///                 do! Error "Parser failed."
     /// &#160;
     ///             return x + y
     ///         }

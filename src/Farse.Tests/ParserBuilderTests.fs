@@ -14,9 +14,11 @@ module ParserBuilderTests =
              do! Prop.get "z" Parse.unit
 
              if x = 0 then
-                 do! Parser.fail "Parser failed."
+                 do! Error "Parser failed."
 
-             return x + y
+             let! z = Ok 5
+
+             return x + y + z
          }
 
     [<Fact>]
@@ -25,10 +27,10 @@ module ParserBuilderTests =
             example
             |> Parser.parse """{ "x": 1, "y": 2, "z": null }"""
             |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
-        Expect.equal Msg.none 3 actual
+        Expect.equal Msg.none 8 actual
 
     [<Fact>]
-    let ``Should fail when Parser.fail is reached`` () =
+    let ``Should fail when x = 0 is reached`` () =
         example
         |> Parser.parse """{ "x": 0, "y": 2, "z": null }"""
         |> Expect.parserError
