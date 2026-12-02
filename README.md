@@ -304,7 +304,7 @@ parser {
     do! "z" &= unit
 
     if x + y = 0 then
-        do! Parser.fail "Parser failed."
+        do! Error "Parser failed."
 
     return x + y
 }

@@ -10,6 +10,10 @@ module ParserBuilder =
 
         member inline _.ReturnFrom(x) = x
 
+        member inline _.Source(x:Parser<'a>) = x
+
+        member inline _.Source(x:Result<'a, string>) = fromResult x
+
         member inline _.Zero() = from ()
 
         member inline _.Combine(a:Parser<unit>, b) = bind (fun () -> b) a

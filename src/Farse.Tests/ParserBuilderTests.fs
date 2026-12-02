@@ -14,7 +14,7 @@ module ParserBuilderTests =
              do! Prop.get "z" Parse.unit
 
              if x = 0 then
-                 do! Parser.fail "Parser failed."
+                 do! Error "Parser failed."
 
              return x + y
          }
