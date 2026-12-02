@@ -193,7 +193,7 @@ module ParserBuilder =
     ///             do! "z" &amp;= Parse.unit
     /// &#160;
     ///             if x = 0 then
-    ///                 do! Parser.fail "Parser failed."
+    ///                 do! Error "Parser failed."
     /// &#160;
     ///             return x + y
     ///         }
