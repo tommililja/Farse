@@ -28,7 +28,7 @@ module ParserBuilderTests =
         Expect.equal Msg.none 3 actual
 
     [<Fact>]
-    let ``Should fail when Parser.fail is reached`` () =
+    let ``Should fail when x = 0 is reached`` () =
         example
         |> Parser.parse """{ "x": 0, "y": 2, "z": null }"""
         |> Expect.parserError
