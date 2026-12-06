@@ -127,6 +127,7 @@ module ParseError =
     /// <returns>
     /// <code>
     ///     at $.prop[1].prop2
+    ///      | In Context.
     ///      | Tried parsing 'Type.
     ///      | Error details.
     ///      = "value"
@@ -170,6 +171,7 @@ module ParserError =
     /// &#160;
     ///     Error[0]:
     ///       at $.prop[1].prop2
+    ///        | In Context.
     ///        | Tried parsing 'Type.
     ///        | Error details.
     ///        = "value"
