@@ -531,11 +531,18 @@ type ParseError = {
     Value: string option    // Raw JSON value or the parsed value.
     Type: Type              // Type that was being parsed.
     Exn: exn option         // Exception, if one occurred.
-    Contexts: string list   // Contexts the error passed through, outermost first.
+    Contexts: string list   // Contexts the error passed through.
 }
 ```
 
-Use `Parser.context` to add a context to a `Parser`.
+Adding a context to a `Parser`:
+
+```fsharp
+let user =
+    parser { ... }
+    |> Parser.context "User"
+```
+
 > Note: Parsing _should_ not throw, but creating some parsers throws on invalid arguments.
 
 ## Creating JSON
