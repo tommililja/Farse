@@ -19,6 +19,8 @@ type ParseError = {
     Type: Type
     /// <summary>Exception, if one occurred.</summary>
     Exn: exn option
+    /// <summary>Contexts the error passed through.</summary>
+    Contexts: string list
 }
 
 module ParseError =
@@ -38,6 +40,9 @@ module ParseError =
     let internal withPath path x =
         append path x
 
+    let internal withContext name x =
+        { x with Contexts = name :: x.Contexts }
+
     // Errors
 
     let internal required path type' =
@@ -48,6 +53,7 @@ module ParseError =
             Value = None
             Type = type'
             Exn = None
+            Contexts = []
         }
 
     let internal invalid value details type' =
@@ -58,6 +64,7 @@ module ParseError =
             Value = Some value
             Type = type'
             Exn = None
+            Contexts = []
         }
 
     let internal details details type' element =
@@ -68,6 +75,7 @@ module ParseError =
             Value = JsonElement.tryGetValue element
             Type = type'
             Exn = None
+            Contexts = []
         }
 
     let internal exn (exn:exn) type' element =
@@ -78,6 +86,7 @@ module ParseError =
             Value = JsonElement.tryGetValue element
             Type = type'
             Exn = Some exn
+            Contexts = []
         }
 
     let internal expected expected path type' (element:JsonElement) =
@@ -88,6 +97,7 @@ module ParseError =
             Value = JsonElement.tryGetValue element
             Type = type'
             Exn = None
+            Contexts = []
         }
 
     let internal prop name details type' element =
@@ -98,6 +108,7 @@ module ParseError =
             Value = JsonElement.tryGetValue element
             Type = type'
             Exn = None
+            Contexts = []
         }
 
     let internal index n type' =
@@ -108,6 +119,7 @@ module ParseError =
             Value = None
             Type = type'
             Exn = None
+            Contexts = []
         }
 
     /// <summary>Converts a <c>ParseError</c> to a formatted <c>string</c>.</summary>
@@ -123,6 +135,14 @@ module ParseError =
     let asString error =
         multiline {
             $"at %s{JsonPath.asString error.Path}"
+
+            if not error.Contexts.IsEmpty then
+                let context =
+                    error.Contexts
+                    |> String.concat " > "
+
+                $" | In %s{context}."
+
             $" | Tried parsing '%s{Type.getName error.Type}."
 
             if !String.IsNullOrWhiteSpace error.Details then

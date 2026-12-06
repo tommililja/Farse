@@ -1,0 +1,8 @@
+﻿Parser yielded 1 error[s].
+
+  Error[0]:
+    at $.prop
+     | In Outer > Inner.
+     | Tried parsing 'int.
+     | msg
+     = 1
