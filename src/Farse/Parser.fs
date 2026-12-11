@@ -96,6 +96,18 @@ module Parser =
             | Error e -> Error e
         )
 
+    /// <summary>Adds a context to the errors of a <c>Parser</c>.</summary>
+    /// <example><code>let parser = parser { ... } |> Parser.context "Context"</code></example>
+    let context name (Parser parse) =
+        Parser (fun element ->
+            match parse element with
+            | Ok x -> Ok x
+            | Error errors ->
+                errors
+                |> List.map (ParseError.withContext name)
+                |> Error
+        )
+
     // Parsing
 
     let inline private parseDocument ([<InlineIfLambda>] fn) (Parser parse) =
