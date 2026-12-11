@@ -47,6 +47,9 @@ module internal Common =
         member inline this.isString =
             this.ValueKind = Kind.String
 
+        member inline this.isObject =
+            this.ValueKind = Kind.Object
+
     module JsonElement =
 
         let inline tryGetValue (e:JsonElement) =
