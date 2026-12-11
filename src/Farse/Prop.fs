@@ -16,13 +16,15 @@ module Prop =
         |> Array.take count
         |> createPath
 
-    let inline private fold path element =
-        path
-        |> Array.fold (fun (element:JsonElement, count) (name:string) ->
-            match element.ValueKind with
-            | Kind.Object -> element.TryGetProperty(name) |> snd, count + 1
-            | _ -> element, count
-        ) (element, 0)
+    let inline private fold (path:string array) (element:JsonElement) =
+        let mutable element, count = element, 0
+        while count < path.Length && element.isObject do
+            element <-
+                match element.TryGetProperty(path[count]) with
+                | true, prop -> prop
+                | _ -> JsonElement()
+            count <- count + 1
+        element, count
 
     let private parse (name:string) (Parser parse) : Parser<'r> =
         Parser (fun element ->
