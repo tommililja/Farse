@@ -421,6 +421,38 @@ Parser yielded 1 error[s].
      = "202612-25T10:30:00Z"
 ```
 
+### Combinators
+
+It is easy to build new parsers from existing ones.
+
+A few examples as inspiration:
+
+```fsharp
+module Parse =
+
+    let trimmed =
+        Parse.stringNonEmpty
+        |> Parser.map _.Trim()
+
+    let listNonEmpty parser =
+        Parse.verify (Parse.list parser) (List.isEmpty >> not) "Expected a non-empty list."
+
+    let flattened parser =
+        Parse.list (Parse.list parser)
+        |> Parser.map List.concat
+
+    let allowed values parser =
+        let set = Set.ofList values
+        let names = values |> List.map string |> String.concat ", "
+        Parse.verify parser set.Contains $"Expected one of {names}."
+
+    let between min max parser =
+        Parse.verify parser (fun x -> x >= min && x <= max) $"Expected a value between {min} and {max}."
+
+    let percentage =
+        between 0.0 100.0 Parse.float
+```
+
 ### One-of
 
 For objects with a string discriminator:
