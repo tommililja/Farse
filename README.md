@@ -428,6 +428,8 @@ It is easy to build new parsers from existing ones.
 A few examples as inspiration:
 
 ```fsharp
+open Farse
+
 module Parse =
 
     let trimmed =
