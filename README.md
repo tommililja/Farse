@@ -446,10 +446,10 @@ module Parse =
     let allowed values parser =
         let set = Set.ofList values
         let names = values |> List.map string |> String.concat ", "
-        Parse.verify parser set.Contains $"Expected one of {names}."
+        Parse.verify parser set.Contains $"Expected one of %s{names}."
 
     let between min max parser =
-        Parse.verify parser (fun x -> x >= min && x <= max) $"Expected a value between {min} and {max}."
+        Parse.verify parser (fun x -> x >= min && x <= max) $"Expected a value between %A{min} and %A{max}."
 
     let percentage =
         between 0.0 100.0 Parse.float
