@@ -168,6 +168,43 @@ module ParserTests =
         |> Parser.parse "1"
         |> Expect.parserError
 
+    [<Fact>]
+    let ``Should not add context when a Parser succeeds`` () =
+        let expected = 1
+        let actual =
+            Parse.int
+            |> Parser.context "Context"
+            |> Parser.parse "1"
+            |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+        Expect.equal Msg.none expected actual
+
+    [<Fact>]
+    let ``Should add context when a Parser fails`` () =
+        let parser:Parser<int> = Parser.fail "msg"
+        parser
+        |> Parser.context "Context"
+        |> Parser.parse "1"
+        |> Expect.parserError
+
+    [<Fact>]
+    let ``Should add nested contexts outermost first`` () =
+        let inner:Parser<int> = Parser.fail "msg" |> Parser.context "Inner"
+        Prop.get "prop" inner
+        |> Parser.context "Outer"
+        |> Parser.parse """{ "prop": 1 }"""
+        |> Expect.parserError
+
+    [<Fact>]
+    let ``Should add context to all errors`` () =
+        parser {
+            let! a = Prop.get "a" Parse.int
+            and! b = Prop.get "b" Parse.int
+            return a + b
+        }
+        |> Parser.context "Context"
+        |> Parser.parse "{}"
+        |> Expect.parserError
+
     module Parse =
 
         [<Fact>]
