@@ -138,10 +138,7 @@ module ParseError =
             $"at %s{JsonPath.asString error.Path}"
 
             if not error.Contexts.IsEmpty then
-                let context =
-                    error.Contexts
-                    |> String.concat " > "
-
+                let context = error.Contexts |> String.concat " > "
                 $" | In %s{context}."
 
             $" | Tried parsing '%s{Type.getName error.Type}."

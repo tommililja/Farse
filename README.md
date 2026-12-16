@@ -572,10 +572,14 @@ type ParseError = {
 Adding a context to a `Parser`:
 
 ```fsharp
-let user =
-    parser { ... }
-    |> Parser.context "User"
+module User =
+
+    let parser =
+        parser { ... }
+        |> Parser.context "User"
 ```
+
+This can be very useful when parsing, for example, one-ofs.
 
 > Note: Parsing _should_ not throw, but creating some parsers throws on invalid arguments.
 
