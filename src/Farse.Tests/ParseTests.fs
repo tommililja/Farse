@@ -842,10 +842,27 @@ module ParseTests =
             |> Parser.parse "true"
             |> Expect.parserError
 
+        [<Fact>]
+        let ``Should fail when numeric string is not defined`` () =
+            Parse.enum<StringEnum>
+            |> Parser.parse "\"1\""
+            |> Expect.parserError
+
     module IntEnum =
 
         type IntEnum =
             | A = 1
+
+        [<Flags>]
+        type FlagsIntEnum =
+            | None = 0
+            | A = 1
+            | B = 2
+
+        type SparseEnum =
+            | A = -1
+            | B = 5
+            | C = 100
 
         [<Fact>]
         let ``Should parse number as int enum`` () =
@@ -872,6 +889,27 @@ module ParseTests =
         let ``Should fail when element is not a number`` () =
             Parse.intEnum<IntEnum>
             |> Parser.parse "true"
+            |> Expect.parserError
+
+        [<Fact>]
+        let ``Should parse values that are not contiguous`` () =
+            let expected = [| SparseEnum.A; SparseEnum.B; SparseEnum.C |]
+            let actual =
+                Parse.array Parse.intEnum<SparseEnum>
+                |> Parser.parse "[-1, 5, 100]"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.equal Msg.none expected actual
+
+        [<Fact>]
+        let ``Should fail when value is between defined values`` () =
+            Parse.intEnum<SparseEnum>
+            |> Parser.parse "4"
+            |> Expect.parserError
+
+        [<Fact>]
+        let ``Should fail when flags are combined`` () =
+            Parse.intEnum<FlagsIntEnum>
+            |> Parser.parse "3"
             |> Expect.parserError
 
     module Int16Enum =
@@ -1006,6 +1044,7 @@ module ParseTests =
 
         type UInt64Enum =
             | A = 1UL
+            | Max = 18446744073709551615UL
 
         [<Fact>]
         let ``Should parse number as uint64 enum`` () =
@@ -1013,6 +1052,15 @@ module ParseTests =
             let actual =
                 Parse.uint64Enum
                 |> Parser.parse "1"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.equal Msg.none expected actual
+
+        [<Fact>]
+        let ``Should parse maximum value`` () =
+            let expected = UInt64Enum.Max
+            let actual =
+                Parse.uint64Enum
+                |> Parser.parse "18446744073709551615"
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
             Expect.equal Msg.none expected actual
 

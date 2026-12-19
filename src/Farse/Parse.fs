@@ -297,12 +297,15 @@ module Parse =
 
     // Enums
 
-    let inline private parseEnum<'r, 'e when 'r: enum<'e>> fn =
+    let inline private numberEnum<'r, 'e when 'r : enum<'e> and 'e : equality> ([<InlineIfLambda>] fn) =
         let enumType = typeof<'r>
-        match fn () with
-        | true, x when Enum.IsDefined(enumType, x) -> Ok <| LanguagePrimitives.EnumOfValue<'e, 'r> x
-        | true, _ -> Error $"Expected a value of %s{enumType.Name}."
-        | _ -> Error <| expected<'e> "number"
+        let defined = enumType |> Enum.GetValuesAsUnderlyingType |> Seq.cast<'e> |> HashSet
+        stringError (fun element ->
+            match fn element with
+            | true, x when defined.Contains(x) -> Ok <| LanguagePrimitives.EnumOfValue<'e, 'r> x
+            | true, _ -> Error $"Expected a value of %s{enumType.Name}."
+            | _ -> Error <| expected<'e> "number"
+        ) ExpectedKind.Number
 
     /// <summary>Parses a string as an <c>Enum</c> type.</summary>
     /// <remarks>
@@ -315,49 +318,49 @@ module Parse =
             let string = element.GetString()
             let enumType = typeof<'r>
             match Enum.TryParse<'r>(string, true) with
-            | true, enum when Enum.IsDefined(enumType, enum) -> Ok enum
+            | true, enum when Enum.IsDefined<'r>(enum) -> Ok enum
             | _ -> Error $"Expected a value of %s{enumType.Name}."
         ) ExpectedKind.String
 
     /// <summary>Parses a number as a <c>System.Int32 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.intEnum&lt;Enum&gt;</code></example>
     let intEnum<'r when 'r : enum<int>> =
-        stringError (_.TryGetInt32 >> parseEnum<'r, int>) ExpectedKind.Number
+        numberEnum<'r, int> _.TryGetInt32()
 
     /// <summary>Parses a number as a <c>System.Int16 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.int16Enum&lt;Enum&gt;</code></example>
     let int16Enum<'r when 'r : enum<int16>> =
-        stringError (_.TryGetInt16 >> parseEnum<'r, int16>) ExpectedKind.Number
+        numberEnum<'r, int16> _.TryGetInt16()
 
     /// <summary>Parses a number as a <c>System.Int64 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.int64Enum&lt;Enum&gt;</code></example>
     let int64Enum<'r when 'r : enum<int64>> =
-        stringError (_.TryGetInt64 >> parseEnum<'r, int64>) ExpectedKind.Number
+        numberEnum<'r, int64> _.TryGetInt64()
 
     /// <summary>Parses a number as a <c>System.UInt16 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.uint16Enum&lt;Enum&gt;</code></example>
     let uint16Enum<'r when 'r : enum<uint16>> =
-        stringError (_.TryGetUInt16 >> parseEnum<'r, uint16>) ExpectedKind.Number
+        numberEnum<'r, uint16> _.TryGetUInt16()
 
     /// <summary>Parses a number as a <c>System.UInt32 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.uint32Enum&lt;Enum&gt;</code></example>
     let uint32Enum<'r when 'r : enum<uint32>> =
-        stringError (_.TryGetUInt32 >> parseEnum<'r, uint32>) ExpectedKind.Number
+        numberEnum<'r, uint32> _.TryGetUInt32()
 
     /// <summary>Parses a number as a <c>System.UInt64 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.uint64Enum&lt;Enum&gt;</code></example>
     let uint64Enum<'r when 'r : enum<uint64>> =
-        stringError (_.TryGetUInt64 >> parseEnum<'r, uint64>) ExpectedKind.Number
+        numberEnum<'r, uint64> _.TryGetUInt64()
 
     /// <summary>Parses a number as a <c>System.Byte enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.byteEnum&lt;Enum&gt;</code></example>
     let byteEnum<'r when 'r : enum<byte>> =
-        stringError (_.TryGetByte >> parseEnum<'r, byte>) ExpectedKind.Number
+        numberEnum<'r, byte> _.TryGetByte()
 
     /// <summary>Parses a number as a <c>System.SByte enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.sbyteEnum&lt;Enum&gt;</code></example>
     let sbyteEnum<'r when 'r : enum<sbyte>> =
-        stringError (_.TryGetSByte >> parseEnum<'r, sbyte>) ExpectedKind.Number
+        numberEnum<'r, sbyte> _.TryGetSByte()
 
     // Date and time
 
