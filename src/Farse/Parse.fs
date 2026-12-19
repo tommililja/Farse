@@ -636,12 +636,12 @@ module Parse =
 
     /// <summary>Parses an array as <c>'r Microsoft.FSharp.Collections.list</c>.</summary>
     /// <example><code>let! list = "prop" &amp;= Parse.list Parse.int</code></example>
-    let list (Parser parse) : Parser<'r list> =
+    let list (Parser parse) =
         customError (fun element ->
             match element.GetArrayLength() with
             | 0 -> Ok []
             | _ ->
-                let mutable items = ListCollector<'r>()
+                let mutable items = ListCollector()
                 let mutable errors = ListCollector<ParseError>()
                 let mutable enumerator = element.EnumerateArray()
                 let mutable success = true
@@ -673,7 +673,7 @@ module Parse =
 
     /// <summary>Parses an array as <c>System.Collections.Generic.HashSet&lt;'r&gt;</c>.</summary>
     /// <example><code>let! hashSet = "prop" &amp;= Parse.hashSet Parse.int</code></example>
-    let hashSet (Parser parse) : Parser<HashSet<'r>> =
+    let hashSet (Parser parse) =
         customError (fun element ->
             match element.GetArrayLength() with
             | 0 -> Ok <| HashSet()
@@ -769,7 +769,30 @@ module Parse =
     /// <summary>Parses an object's properties as <c>System.Collections.Generic.IDictionary&lt;string, 'r&gt;</c>.</summary>
     /// <remarks>The last occurrence is chosen when duplicate properties exist.</remarks>
     /// <example><code>let! dict = "prop" &amp;= Parse.dict Parse.int</code></example>
-    let dict parser = keyValue id dict parser
+    let dict (Parser parse) =
+        customError (fun element ->
+            match element.GetPropertyCount() with
+            | 0 -> Ok (Dictionary() :> IDictionary<_,_>)
+            | length ->
+                let items = Dictionary(length)
+                let mutable errors = ListCollector<ParseError>()
+                let mutable enumerator = element.EnumerateObject()
+                let mutable success = true
+
+                while enumerator.MoveNext() do
+                    let name = enumerator.Current.Name
+                    match parse enumerator.Current.Value with
+                    | Ok x when success -> items[name] <- x
+                    | Ok _ -> ()
+                    | Error list ->
+                        success <- false
+                        for error in list do
+                            errors.Add(ParseError.withProp name error)
+
+                if success
+                then Ok (items :> IDictionary<_,_>)
+                else Error <| errors.Close()
+        ) ExpectedKind.Object
 
     /// <summary>Parses an object's properties as <c>System.Collections.Generic.KeyValuePair&lt;string, 'r&gt; Microsoft.FSharp.Core.array</c>.</summary>
     /// <remarks>Returns duplicate properties.</remarks>
