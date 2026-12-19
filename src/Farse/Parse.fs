@@ -116,8 +116,8 @@ module Parse =
     /// <example><code>let! int128 = "prop" &amp;= Parse.int128</code></example>
     let int128 =
         stringError (fun element ->
-            let string = JsonMarshal.GetRawUtf8Value(element)
-            match Int128.TryParse(string, NumberStyles.Integer, CultureInfo.InvariantCulture) with
+            let span = JsonMarshal.GetRawUtf8Value(element)
+            match Int128.TryParse(span, NumberStyles.Integer, CultureInfo.InvariantCulture) with
             | true, int128 -> Ok int128
             | _ -> Error <| expected<Int128> "number"
         ) ExpectedKind.Number
@@ -138,8 +138,8 @@ module Parse =
     /// <example><code>let! uint128 = "prop" &amp;= Parse.uint128</code></example>
     let uint128 =
         stringError (fun element ->
-            let string = JsonMarshal.GetRawUtf8Value(element)
-            match UInt128.TryParse(string, NumberStyles.Integer, CultureInfo.InvariantCulture) with
+            let span = JsonMarshal.GetRawUtf8Value(element)
+            match UInt128.TryParse(span, NumberStyles.Integer, CultureInfo.InvariantCulture) with
             | true, uint128 -> Ok uint128
             | _ -> Error <| expected<UInt128> "number"
         ) ExpectedKind.Number
@@ -256,8 +256,8 @@ module Parse =
     /// <example><code>let! half = "prop" &amp;= Parse.half</code></example>
     let half =
         stringError (fun element ->
-            let string = JsonMarshal.GetRawUtf8Value(element)
-            match Half.TryParse(string, NumberStyles.Float, CultureInfo.InvariantCulture) with
+            let span = JsonMarshal.GetRawUtf8Value(element)
+            match Half.TryParse(span, NumberStyles.Float, CultureInfo.InvariantCulture) with
             | true, half when Half.IsFinite(half) -> Ok half
             | _ -> Error <| expected<Half> "number"
         ) ExpectedKind.Number
