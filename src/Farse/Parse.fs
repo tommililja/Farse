@@ -636,7 +636,31 @@ module Parse =
 
     /// <summary>Parses an array as <c>'r Microsoft.FSharp.Collections.list</c>.</summary>
     /// <example><code>let! list = "prop" &amp;= Parse.list Parse.int</code></example>
-    let list parser = arr List.ofArray parser
+    let list (Parser parse) : Parser<'r list> =
+        customError (fun element ->
+            match element.GetArrayLength() with
+            | 0 -> Ok []
+            | _ ->
+                let mutable items = ListCollector<'r>()
+                let mutable errors = ListCollector<ParseError>()
+                let mutable enumerator = element.EnumerateArray()
+                let mutable success = true
+                let mutable i = 0
+
+                while enumerator.MoveNext() do
+                    match parse enumerator.Current with
+                    | Ok x when success -> items.Add(x)
+                    | Ok _ -> ()
+                    | Error list ->
+                        success <- false
+                        for error in list do
+                            errors.Add(ParseError.withIndex i error)
+                    i <- i + 1
+
+                if success
+                then Ok <| items.Close()
+                else Error <| errors.Close()
+        ) ExpectedKind.Array
 
     /// <summary>Parses an array as <c>'r Microsoft.FSharp.Core.array</c>.</summary>
     /// <remarks>Returns the underlying <c>array</c> without conversion or copying.</remarks>
