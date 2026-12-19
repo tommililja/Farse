@@ -673,7 +673,31 @@ module Parse =
 
     /// <summary>Parses an array as <c>System.Collections.Generic.HashSet&lt;'r&gt;</c>.</summary>
     /// <example><code>let! hashSet = "prop" &amp;= Parse.hashSet Parse.int</code></example>
-    let hashSet parser = arr HashSet parser
+    let hashSet (Parser parse) : Parser<HashSet<'r>> =
+        customError (fun element ->
+            match element.GetArrayLength() with
+            | 0 -> Ok <| HashSet()
+            | length ->
+                let items = HashSet(length)
+                let mutable errors = ListCollector<ParseError>()
+                let mutable enumerator = element.EnumerateArray()
+                let mutable success = true
+                let mutable i = 0
+
+                while enumerator.MoveNext() do
+                    match parse enumerator.Current with
+                    | Ok x when success -> items.Add(x) |> ignore
+                    | Ok _ -> ()
+                    | Error list ->
+                        success <- false
+                        for error in list do
+                            errors.Add(ParseError.withIndex i error)
+                    i <- i + 1
+
+                if success
+                then Ok items
+                else Error <| errors.Close()
+        ) ExpectedKind.Array
 
     /// <summary>Parses an array at a specific index.</summary>
     /// <exception cref="System.ArgumentException">Thrown when the index is negative.</exception>
