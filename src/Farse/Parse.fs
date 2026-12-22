@@ -7,6 +7,7 @@ open System.Globalization
 open System.Net
 open System.Net.Mail
 open System.Numerics
+open System.Runtime.InteropServices
 open System.Text.Json
 open System.Text.RegularExpressions
 open Microsoft.FSharp.Core.CompilerServices
@@ -115,8 +116,8 @@ module Parse =
     /// <example><code>let! int128 = "prop" &amp;= Parse.int128</code></example>
     let int128 =
         stringError (fun element ->
-            let string = element.GetRawText()
-            match Int128.TryParse(string, NumberStyles.Integer, CultureInfo.InvariantCulture) with
+            let span = JsonMarshal.GetRawUtf8Value(element)
+            match Int128.TryParse(span, NumberStyles.Integer, CultureInfo.InvariantCulture) with
             | true, int128 -> Ok int128
             | _ -> Error <| expected<Int128> "number"
         ) ExpectedKind.Number
@@ -137,8 +138,8 @@ module Parse =
     /// <example><code>let! uint128 = "prop" &amp;= Parse.uint128</code></example>
     let uint128 =
         stringError (fun element ->
-            let string = element.GetRawText()
-            match UInt128.TryParse(string, NumberStyles.Integer, CultureInfo.InvariantCulture) with
+            let span = JsonMarshal.GetRawUtf8Value(element)
+            match UInt128.TryParse(span, NumberStyles.Integer, CultureInfo.InvariantCulture) with
             | true, uint128 -> Ok uint128
             | _ -> Error <| expected<UInt128> "number"
         ) ExpectedKind.Number
@@ -255,8 +256,8 @@ module Parse =
     /// <example><code>let! half = "prop" &amp;= Parse.half</code></example>
     let half =
         stringError (fun element ->
-            let string = element.GetRawText()
-            match Half.TryParse(string, NumberStyles.Float, CultureInfo.InvariantCulture) with
+            let span = JsonMarshal.GetRawUtf8Value(element)
+            match Half.TryParse(span, NumberStyles.Float, CultureInfo.InvariantCulture) with
             | true, half when Half.IsFinite(half) -> Ok half
             | _ -> Error <| expected<Half> "number"
         ) ExpectedKind.Number
@@ -296,12 +297,15 @@ module Parse =
 
     // Enums
 
-    let inline private parseEnum<'r, 'e when 'r: enum<'e>> fn =
+    let inline private numberEnum<'r, 'e when 'r : enum<'e> and 'e : equality> ([<InlineIfLambda>] fn) =
         let enumType = typeof<'r>
-        match fn () with
-        | true, x when Enum.IsDefined(enumType, x) -> Ok <| LanguagePrimitives.EnumOfValue<'e, 'r> x
-        | true, _ -> Error $"Expected a value of %s{enumType.Name}."
-        | _ -> Error <| expected<'e> "number"
+        let defined = enumType |> Enum.GetValuesAsUnderlyingType |> Seq.cast<'e> |> HashSet
+        stringError (fun element ->
+            match fn element with
+            | true, x when defined.Contains(x) -> Ok <| LanguagePrimitives.EnumOfValue<'e, 'r> x
+            | true, _ -> Error $"Expected a value of %s{enumType.Name}."
+            | _ -> Error <| expected<'e> "number"
+        ) ExpectedKind.Number
 
     /// <summary>Parses a string as an <c>Enum</c> type.</summary>
     /// <remarks>
@@ -314,49 +318,49 @@ module Parse =
             let string = element.GetString()
             let enumType = typeof<'r>
             match Enum.TryParse<'r>(string, true) with
-            | true, enum when Enum.IsDefined(enumType, enum) -> Ok enum
+            | true, enum when Enum.IsDefined<'r>(enum) -> Ok enum
             | _ -> Error $"Expected a value of %s{enumType.Name}."
         ) ExpectedKind.String
 
     /// <summary>Parses a number as a <c>System.Int32 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.intEnum&lt;Enum&gt;</code></example>
     let intEnum<'r when 'r : enum<int>> =
-        stringError (_.TryGetInt32 >> parseEnum<'r, int>) ExpectedKind.Number
+        numberEnum<'r, int> _.TryGetInt32()
 
     /// <summary>Parses a number as a <c>System.Int16 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.int16Enum&lt;Enum&gt;</code></example>
     let int16Enum<'r when 'r : enum<int16>> =
-        stringError (_.TryGetInt16 >> parseEnum<'r, int16>) ExpectedKind.Number
+        numberEnum<'r, int16> _.TryGetInt16()
 
     /// <summary>Parses a number as a <c>System.Int64 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.int64Enum&lt;Enum&gt;</code></example>
     let int64Enum<'r when 'r : enum<int64>> =
-        stringError (_.TryGetInt64 >> parseEnum<'r, int64>) ExpectedKind.Number
+        numberEnum<'r, int64> _.TryGetInt64()
 
     /// <summary>Parses a number as a <c>System.UInt16 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.uint16Enum&lt;Enum&gt;</code></example>
     let uint16Enum<'r when 'r : enum<uint16>> =
-        stringError (_.TryGetUInt16 >> parseEnum<'r, uint16>) ExpectedKind.Number
+        numberEnum<'r, uint16> _.TryGetUInt16()
 
     /// <summary>Parses a number as a <c>System.UInt32 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.uint32Enum&lt;Enum&gt;</code></example>
     let uint32Enum<'r when 'r : enum<uint32>> =
-        stringError (_.TryGetUInt32 >> parseEnum<'r, uint32>) ExpectedKind.Number
+        numberEnum<'r, uint32> _.TryGetUInt32()
 
     /// <summary>Parses a number as a <c>System.UInt64 enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.uint64Enum&lt;Enum&gt;</code></example>
     let uint64Enum<'r when 'r : enum<uint64>> =
-        stringError (_.TryGetUInt64 >> parseEnum<'r, uint64>) ExpectedKind.Number
+        numberEnum<'r, uint64> _.TryGetUInt64()
 
     /// <summary>Parses a number as a <c>System.Byte enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.byteEnum&lt;Enum&gt;</code></example>
     let byteEnum<'r when 'r : enum<byte>> =
-        stringError (_.TryGetByte >> parseEnum<'r, byte>) ExpectedKind.Number
+        numberEnum<'r, byte> _.TryGetByte()
 
     /// <summary>Parses a number as a <c>System.SByte enum</c>.</summary>
     /// <example><code>let! enum = "prop" &amp;= Parse.sbyteEnum&lt;Enum&gt;</code></example>
     let sbyteEnum<'r when 'r : enum<sbyte>> =
-        stringError (_.TryGetSByte >> parseEnum<'r, sbyte>) ExpectedKind.Number
+        numberEnum<'r, sbyte> _.TryGetSByte()
 
     // Date and time
 
@@ -632,7 +636,31 @@ module Parse =
 
     /// <summary>Parses an array as <c>'r Microsoft.FSharp.Collections.list</c>.</summary>
     /// <example><code>let! list = "prop" &amp;= Parse.list Parse.int</code></example>
-    let list parser = arr List.ofArray parser
+    let list (Parser parse) =
+        customError (fun element ->
+            match element.GetArrayLength() with
+            | 0 -> Ok []
+            | _ ->
+                let mutable items = ListCollector()
+                let mutable errors = ListCollector<ParseError>()
+                let mutable enumerator = element.EnumerateArray()
+                let mutable success = true
+                let mutable i = 0
+
+                while enumerator.MoveNext() do
+                    match parse enumerator.Current with
+                    | Ok x when success -> items.Add(x)
+                    | Ok _ -> ()
+                    | Error list ->
+                        success <- false
+                        for error in list do
+                            errors.Add(ParseError.withIndex i error)
+                    i <- i + 1
+
+                if success
+                then Ok <| items.Close()
+                else Error <| errors.Close()
+        ) ExpectedKind.Array
 
     /// <summary>Parses an array as <c>'r Microsoft.FSharp.Core.array</c>.</summary>
     /// <remarks>Returns the underlying <c>array</c> without conversion or copying.</remarks>
@@ -645,7 +673,31 @@ module Parse =
 
     /// <summary>Parses an array as <c>System.Collections.Generic.HashSet&lt;'r&gt;</c>.</summary>
     /// <example><code>let! hashSet = "prop" &amp;= Parse.hashSet Parse.int</code></example>
-    let hashSet parser = arr HashSet parser
+    let hashSet (Parser parse) =
+        customError (fun element ->
+            match element.GetArrayLength() with
+            | 0 -> Ok <| HashSet()
+            | length ->
+                let items = HashSet(length)
+                let mutable errors = ListCollector<ParseError>()
+                let mutable enumerator = element.EnumerateArray()
+                let mutable success = true
+                let mutable i = 0
+
+                while enumerator.MoveNext() do
+                    match parse enumerator.Current with
+                    | Ok x when success -> items.Add(x) |> ignore
+                    | Ok _ -> ()
+                    | Error list ->
+                        success <- false
+                        for error in list do
+                            errors.Add(ParseError.withIndex i error)
+                    i <- i + 1
+
+                if success
+                then Ok items
+                else Error <| errors.Close()
+        ) ExpectedKind.Array
 
     /// <summary>Parses an array at a specific index.</summary>
     /// <exception cref="System.ArgumentException">Thrown when the index is negative.</exception>
@@ -717,7 +769,30 @@ module Parse =
     /// <summary>Parses an object's properties as <c>System.Collections.Generic.IDictionary&lt;string, 'r&gt;</c>.</summary>
     /// <remarks>The last occurrence is chosen when duplicate properties exist.</remarks>
     /// <example><code>let! dict = "prop" &amp;= Parse.dict Parse.int</code></example>
-    let dict parser = keyValue id dict parser
+    let dict (Parser parse) =
+        customError (fun element ->
+            match element.GetPropertyCount() with
+            | 0 -> Ok (Dictionary() :> IDictionary<_,_>)
+            | length ->
+                let items = Dictionary(length)
+                let mutable errors = ListCollector<ParseError>()
+                let mutable enumerator = element.EnumerateObject()
+                let mutable success = true
+
+                while enumerator.MoveNext() do
+                    let name = enumerator.Current.Name
+                    match parse enumerator.Current.Value with
+                    | Ok x when success -> items[name] <- x
+                    | Ok _ -> ()
+                    | Error list ->
+                        success <- false
+                        for error in list do
+                            errors.Add(ParseError.withProp name error)
+
+                if success
+                then Ok (items :> IDictionary<_,_>)
+                else Error <| errors.Close()
+        ) ExpectedKind.Object
 
     /// <summary>Parses an object's properties as <c>System.Collections.Generic.KeyValuePair&lt;string, 'r&gt; Microsoft.FSharp.Core.array</c>.</summary>
     /// <remarks>Returns duplicate properties.</remarks>
