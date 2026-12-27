@@ -553,8 +553,8 @@ We can also build custom error messages:
 ```fsharp
 let msg =
     match error with
-    | Json exn -> $"Parser failed: %s{exn.Message}" // Invalid JSON.
-    | Errors list ->
+    | ParserError.Json exn -> $"Parser failed: %s{exn.Message}" // Invalid JSON.
+    | ParserError.Errors list ->
         list
         |> List.map (_.Path >> JsonPath.asString >> sprintf "Parser failed at: %s")
         |> String.concat "\n"
