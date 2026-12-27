@@ -20,8 +20,7 @@ module internal ActivePatterns =
         if path.Contains('.')
         then
             match path.Split('.') with
-            | [| name |] -> Prop (Key.restore name)
-            | segments when Array.exists String.IsNullOrEmpty segments -> invalidArg (nameof path) $"Path '%s{path}' was invalid."
+            | segments when Array.exists String.IsNullOrEmpty segments -> invalidArg (nameof path) $"Path '%s{Key.restore path}' was invalid."
             | segments -> Path (Array.map Key.restore segments)
         else
             Prop (Key.restore path)

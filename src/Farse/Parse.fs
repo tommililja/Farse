@@ -890,6 +890,7 @@ module Parse =
         notNull (nameof name) "Name was null." name
         notEmpty (nameof parsers) "The parser list was empty." parsers
 
+        let name = Key.restore name
         let lookup = Dictionary<string, Parser<'r>>(StringComparer.Ordinal)
         for key, parser in parsers do
             notNull (nameof parsers) "Discriminator was null." key

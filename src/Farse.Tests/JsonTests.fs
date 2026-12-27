@@ -614,6 +614,7 @@ module JsonTests =
 
     module JBit =
 
+        [<Fact>]
         let ``Should create bool`` () =
             JBit true
             |> Json.asString Indented
@@ -645,6 +646,7 @@ module JsonTests =
 
     module JObj =
 
+        [<Fact>]
         let ``Should create object`` () =
             JObj [ "1", JNum 1; "2", JNum 2; "3", JNum 3 ]
             |> Json.asString Indented
@@ -688,6 +690,7 @@ module JsonTests =
 
     module JArr =
 
+        [<Fact>]
         let ``Should create array`` () =
             JArr [ JNum 1; JNum 2; JNum 3 ]
             |> Json.asString Indented
@@ -707,6 +710,7 @@ module JsonTests =
 
     module JNil =
 
+        [<Fact>]
         let ``Should create null`` () =
             JNil
             |> Json.asString Indented
