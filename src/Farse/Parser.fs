@@ -116,11 +116,11 @@ module Parser =
                 try Ok <| fn ()
                 with
                     | :? JsonException
-                    | :? ArgumentException as exn -> Error <| Json exn
+                    | :? ArgumentException as exn -> Error <| ParserError.Json exn
 
             return!
                 parse document.RootElement
-                |> Result.mapError Errors
+                |> Result.mapError ParserError.Errors
         }
 
     let inline private parseDocumentAsync ([<InlineIfLambda>] fn) (Parser parse) =
@@ -140,8 +140,8 @@ module Parser =
                 | Ok (document:JsonDocument) ->
                     use document = document
                     parse document.RootElement
-                    |> Result.mapError Errors
-                | Error exn -> Error <| Json exn
+                    |> Result.mapError ParserError.Errors
+                | Error exn -> Error <| ParserError.Json exn
         }
 
     /// <summary>Parses a <c>string</c> with a <c>Parser</c>.</summary>
