@@ -149,44 +149,52 @@ module Prop =
                 |> Error.list
         )
 
+    /// <summary>Creates a key that is matched as a single property.</summary>
+    /// <remarks>Use for property names that contain periods or that come from a value.</remarks>
+    /// <exception cref="System.ArgumentNullException">Thrown when the name is null.</exception>
+    /// <example><code>let! int = Prop.key "prop.prop2" &amp;= Parse.int</code></example>
+    let key (name:string) =
+        notNull (nameof name) "Key name was null." name
+        Key.replace name
+
     /// <summary>Parses a required property.</summary>
     /// <remarks>
     ///     Property names are matched with ordinal, case-sensitive comparison.
     ///     The last occurrence is chosen when duplicate properties exist.
-    ///     Use <c>"prop\.prop2"</c> to escape periods in property names.
+    ///     Use <c>Prop.key</c> for property names that contain periods or that come from a value.
     /// </remarks>
-    /// <exception cref="System.ArgumentException">Thrown when the path is null, or a path with periods has an empty segment.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the path is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when a path with periods has an empty segment.</exception>
     /// <example><code>let! int = Prop.get "prop.prop2" Parse.int</code></example>
     let get path parser =
         match path with
         | Prop name -> parse name parser
         | Path path -> traverse path parser
-        | Invalid -> invalidArg (nameof path) $"Path '%s{String.nullable path}' was invalid."
 
     /// <summary>Parses an optional property.</summary>
     /// <remarks>
     ///     Property names are matched with ordinal, case-sensitive comparison.
     ///     The last occurrence is chosen when duplicate properties exist.
-    ///     Use <c>"prop\.prop2"</c> to escape periods in property names.
+    ///     Use <c>Prop.key</c> for property names that contain periods or that come from a value.
     /// </remarks>
-    /// <exception cref="System.ArgumentException">Thrown when the path is null, or a path with periods has an empty segment.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the path is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when a path with periods has an empty segment.</exception>
     /// <example><code>let! int = Prop.tryGet "prop.prop2" Parse.int</code></example>
     let tryGet path parser =
         match path with
         | Prop name -> tryParse name parser
         | Path path -> tryTraverse path parser
-        | Invalid -> invalidArg (nameof path) $"Path '%s{String.nullable path}' was invalid."
 
     /// <summary>Parses an optional property, distinguishing between a missing property and a null value.</summary>
     /// <remarks>
     ///     Property names are matched with ordinal, case-sensitive comparison.
     ///     The last occurrence is chosen when duplicate properties exist.
-    ///     Use <c>"prop\.prop2"</c> to escape periods in property names.
+    ///     Use <c>Prop.key</c> for property names that contain periods or that come from a value.
     /// </remarks>
-    /// <exception cref="System.ArgumentException">Thrown when the path is null, or a path with periods has an empty segment.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the path is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when a path with periods has an empty segment.</exception>
     /// <example><code>let! int = Prop.tryGet2 "prop.prop2" Parse.int</code></example>
     let tryGet2 path parser =
         match path with
         | Prop name -> tryParse2 name parser
         | Path path -> tryTraverse2 path parser
-        | Invalid -> invalidArg (nameof path) $"Path '%s{String.nullable path}' was invalid."

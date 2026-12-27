@@ -468,7 +468,7 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when regex is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.regex} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.regex} to throw." (fun () ->
                 Parse.regex null
                 |> ignore
             )
@@ -769,7 +769,7 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.guidExact} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.guidExact} to throw." (fun () ->
                 Parse.guidExact null
                 |> ignore
             )
@@ -1188,7 +1188,7 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeOnlyExact} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.timeOnlyExact} to throw." (fun () ->
                 Parse.timeOnlyExact null
                 |> ignore
             )
@@ -1255,7 +1255,7 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeSpanExact} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.timeSpanExact} to throw." (fun () ->
                 Parse.timeSpanExact null
                 |> ignore
             )
@@ -1322,7 +1322,7 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateOnlyExact} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.dateOnlyExact} to throw." (fun () ->
                 Parse.dateOnlyExact null
                 |> ignore
             )
@@ -1495,7 +1495,7 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeExact} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.dateTimeExact} to throw." (fun () ->
                 Parse.dateTimeExact null
                 |> ignore
             )
@@ -1664,7 +1664,7 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeOffsetExact} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.dateTimeOffsetExact} to throw." (fun () ->
                 Parse.dateTimeOffsetExact null
                 |> ignore
             )
@@ -2413,18 +2413,28 @@ module ParseTests =
             |> Parser.parse """{ "type": 1 }"""
             |> Expect.parserError
 
+        [<Fact>]
         let ``Should fail when name is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.oneOf} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.oneOf} to throw." (fun () ->
                 let _:Parser<int> = Parse.oneOf null []
                 ()
             )
 
+        [<Fact>]
         let ``Should fail when discriminators are empty`` () =
             Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.oneOf} to throw." (fun () ->
                 let _:Parser<int> = Parse.oneOf "prop" []
                 ()
             )
 
+        [<Fact>]
+        let ``Should fail when a discriminator is null`` () =
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.oneOf} to throw." (fun () ->
+                Parse.oneOf "prop" [ Unchecked.defaultof<string>, Parse.int ]
+                |> ignore
+            )
+
+        [<Fact>]
         let ``Should fail when discriminators are duplicated`` () =
             Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.oneOf} to throw." (fun () ->
                 Parse.oneOf "prop" [ "a", Parse.int; "a", Parse.int ]

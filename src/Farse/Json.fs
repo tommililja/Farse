@@ -17,7 +17,7 @@ type Number =
 
     override this.ToString() =
         match this with
-        | Value null -> "0" // Default struct value.
+        | Value string when isNull string -> "0" // Default struct value.
         | Value value -> value
 
     static member internal From(x:'a when 'a :> INumber<'a>) =
@@ -316,8 +316,8 @@ module Json =
 
         let rec isEqual x y =
             match x, y with
-            | JStr null, y -> isEqual JNil y
-            | x, JStr null -> isEqual x JNil
+            | JStr s, y when isNull s -> isEqual JNil y
+            | x, JStr s when isNull s -> isEqual x JNil
             | JStr a, JStr b -> String.Equals(a, b, StringComparison.Ordinal)
             | JNum a, JNum b ->
                 let a, b = a.ToString(), b.ToString()
@@ -378,8 +378,8 @@ module Json =
 
         let rec diff path x y =
             match x, y with
-            | JStr null, y -> diff path JNil y
-            | x, JStr null -> diff path x JNil
+            | JStr s, y when isNull s -> diff path JNil y
+            | x, JStr s when isNull s -> diff path x JNil
             | JStr x, JStr y when x = y -> []
             | JNum x, JNum y when equal (JNum x) (JNum y) -> []
             | JBit x, JBit y when x = y -> []

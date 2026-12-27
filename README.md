@@ -242,13 +242,18 @@ The building blocks for defining parsers.
 Two ways to access properties:
 
 ```fsharp
-// Name.
+// By property name.
 let! name = "name" &= string
+
+// By property path.
+let! isCanceled = "subscription.isCanceled" &= bool
 ```
 
+Use `Prop.key` for property names that contain periods or come from a value:
+
 ```fsharp
-// Path (use \. to escape periods).
-let! isCanceled = "subscription.isCanceled" &= bool
+let! data = Prop.key "file.pdf" &= string
+let! data = Prop.key name &= string
 ```
 
 ### Operators
