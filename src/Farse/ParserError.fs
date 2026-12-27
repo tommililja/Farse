@@ -151,7 +151,7 @@ module ParseError =
         }
 
 /// <summary>Represents the result of a failed <c>Parser</c>.</summary>
-[<NoComparison; NoEquality>]
+[<NoComparison; NoEquality; RequireQualifiedAccess>]
 type ParserError =
     /// <summary>The JSON document could not be parsed.</summary>
     | Json of exn
@@ -176,8 +176,8 @@ module ParserError =
     /// </returns>
     let asString error =
         match error with
-        | Json exn -> $"Could not parse JSON: %s{exn.Message}"
-        | Errors list ->
+        | ParserError.Json exn -> $"Could not parse JSON: %s{exn.Message}"
+        | ParserError.Errors list ->
             let errors =
                 list
                 |> List.mapi (fun i error ->
