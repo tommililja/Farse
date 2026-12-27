@@ -1,5 +1,6 @@
 namespace Farse
 
+open System
 open System.Text.Encodings.Web
 open System.Text.Json
 
@@ -7,6 +8,18 @@ open System.Text.Json
 module internal Common =
 
     let inline (!) x y = x y |> not
+
+    let inline nullArg name (msg:string) =
+        ArgumentNullException(name, msg) |> raise
+
+    let inline notNull (name:string) (msg:string) (x:'a | null) =
+        if isNull x then nullArg name msg
+
+    let inline notWhitespace (name:string) (msg:string) (x:string) =
+        if String.forall Char.IsWhiteSpace x then invalidArg name msg
+
+    let inline notEmpty name msg list =
+        if List.isEmpty list then invalidArg name msg
 
     module JsonDocumentOptions =
 
@@ -64,12 +77,18 @@ module internal Common =
             | Kind.Undefined -> JsonElement() // Undefined.
             | _ -> e.Clone()
 
-    module String =
+    module internal Key =
 
-        let inline nullable string =
-            match string with
-            | null -> "null"
-            | string -> string
+        [<Literal>]
+        let private Null = '\u0000'
+
+        let replace (name:string) =
+            name.Replace('.', Null)
+
+        let restore (name:string) =
+            name.Replace(Null, '.')
+
+    module String =
 
         let inline indent n (string:string) =
             string.Split('\n')

@@ -18,10 +18,9 @@ module Parse =
     let inline private expected<'a> kind =
         $"Expected %s{Type.articleOf<'a>} %s{Type.getName typeof<'a>} %s{kind}."
 
-    let inline private validateFormat name format ([<InlineIfLambda>] fn) =
-        if String.IsNullOrWhiteSpace(format) then
-            invalidArg name "Format was null or empty."
-
+    let inline private validateFormat (name:string) (format:string) ([<InlineIfLambda>] fn) =
+        notNull name "Format was null." format
+        notWhitespace name "Format was empty." format
         try fn format |> ignore
         with :? FormatException as exn ->
             raise <| ArgumentException($"Format '%s{format}' was invalid.", name, exn)
@@ -209,15 +208,11 @@ module Parse =
         ) ExpectedKind.String
 
     /// <summary>Parses a string as <c>System.String</c> that matches a regular expression.</summary>
-    /// <exception cref="System.ArgumentException">Thrown when the <c>Regex</c> is <c>null</c>.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the <c>Regex</c> is <c>null</c>.</exception>
     /// <exception cref="System.Text.RegularExpressions.RegexMatchTimeoutException">Thrown when a time-out occurs.</exception>
     /// <example><code>let! string = "prop" &amp;= Parse.regex regex</code></example>
-    let regex (regex:Regex | null) =
-        let regex =
-            match regex with
-            | null -> invalidArg (nameof regex) "Regex was null."
-            | regex -> regex
-
+    let regex (regex:Regex) =
+        notNull (nameof regex) "Regex was null." regex
         stringError (fun element ->
             let string = element.GetString()
             if regex.IsMatch(string) then Ok string
@@ -276,7 +271,8 @@ module Parse =
         ) ExpectedKind.String
 
     /// <summary>Parses a string as <c>System.Guid</c> with a specific format.</summary>
-    /// <exception cref="System.ArgumentException">Thrown when the format is null, empty or invalid.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the format is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when the format is empty or invalid.</exception>
     /// <example><code>let! guid = "prop" &amp;= Parse.guidExact "N"</code></example>
     let guidExact ([<StringSyntax("GuidFormat")>] format:string) =
         validateFormat (nameof format) format Guid.Empty.ToString
@@ -375,11 +371,13 @@ module Parse =
         ) ExpectedKind.String
 
     /// <summary>Parses a string as <c>System.TimeOnly</c> with a specific format.</summary>
-    /// <exception cref="System.ArgumentException">Thrown when the format is null, empty or invalid.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the format is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when the format is empty or invalid.</exception>
     /// <example><code>let! timeOnly = "prop" &amp;= Parse.timeOnlyExact "HH:mm:ss"</code></example>
     let timeOnlyExact ([<StringSyntax("TimeOnlyFormat")>] format:string) =
-        validateFormat (nameof format) format
-            (fun x -> TimeOnly.MinValue.ToString(x, CultureInfo.InvariantCulture))
+        validateFormat (nameof format) format (fun x ->
+            TimeOnly.MinValue.ToString(x, CultureInfo.InvariantCulture)
+        )
 
         stringError (fun element ->
             let string = element.GetString()
@@ -399,11 +397,13 @@ module Parse =
         ) ExpectedKind.String
 
     /// <summary>Parses a string as <c>System.TimeSpan</c> with a specific format.</summary>
-    /// <exception cref="System.ArgumentException">Thrown when the format is null, empty or invalid.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the format is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when the format is empty or invalid.</exception>
     /// <example><code>let! timeSpan = "prop" &amp;= Parse.timeSpanExact "c"</code></example>
     let timeSpanExact ([<StringSyntax("TimeSpanFormat")>] format:string) =
-        validateFormat (nameof format) format
-            (fun x -> TimeSpan.MinValue.ToString(x, CultureInfo.InvariantCulture))
+        validateFormat (nameof format) format (fun x ->
+            TimeSpan.MinValue.ToString(x, CultureInfo.InvariantCulture)
+        )
 
         stringError (fun element ->
             let string = element.GetString()
@@ -424,11 +424,13 @@ module Parse =
         ) ExpectedKind.String
 
     /// <summary>Parses a string as <c>System.DateOnly</c> with a specific format.</summary>
-    /// <exception cref="System.ArgumentException">Thrown when the format is null, empty or invalid.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the format is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when the format is empty or invalid.</exception>
     /// <example><code>let! dateOnly = "prop" &amp;= Parse.dateOnlyExact "yyyy-MM-dd"</code></example>
     let dateOnlyExact ([<StringSyntax("DateOnlyFormat")>] format:string) =
-        validateFormat (nameof format) format
-            (fun x -> DateOnly.MinValue.ToString(x, CultureInfo.InvariantCulture))
+        validateFormat (nameof format) format (fun x ->
+            DateOnly.MinValue.ToString(x, CultureInfo.InvariantCulture)
+        )
 
         stringError (fun element ->
             let string = element.GetString()
@@ -459,11 +461,13 @@ module Parse =
 
     /// <summary>Parses a string as <c>System.DateTime</c> with a specific format and <c>DateTimeKind.Unspecified</c>.</summary>
     /// <remarks>Expects a string without an offset or <c>Z</c>.</remarks>
-    /// <exception cref="System.ArgumentException">Thrown when the format is null, empty or invalid.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the format is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when the format is empty or invalid.</exception>
     /// <example><code>let! dateTime = "prop" &amp;= Parse.dateTimeExact "yyyy-MM-dd HH:mm:ss"</code></example>
     let dateTimeExact ([<StringSyntax("DateTimeFormat")>] format:string) =
-        validateFormat (nameof format) format
-            (fun x -> DateTime.MinValue.ToString(x, CultureInfo.InvariantCulture))
+        validateFormat (nameof format) format (fun x ->
+            DateTime.MinValue.ToString(x, CultureInfo.InvariantCulture)
+        )
 
         stringError (fun element ->
             let string = element.GetString()
@@ -494,7 +498,8 @@ module Parse =
 
     /// <summary>Parses a string as <c>System.DateTimeOffset</c> with a specific format.</summary>
     /// <remarks>Expects a string with an offset or <c>Z</c>. Use <c>K</c> in the format to match either, or <c>zzz</c> to match only an offset.</remarks>
-    /// <exception cref="System.ArgumentException">Thrown when the format is null, empty or invalid.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the format is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when the format is empty or invalid.</exception>
     /// <example><code>let! dateTimeOffset = "prop" &amp;= Parse.dateTimeOffsetExact "yyyy-MM-ddTHH:mm:ssK"</code></example>
     let dateTimeOffsetExact ([<StringSyntax("DateTimeFormat")>] format:string) =
         validateFormat (nameof format) format
@@ -878,17 +883,16 @@ module Parse =
     // One-of
 
     /// <summary>Parses an object based on a string discriminator property.</summary>
-    /// <exception cref="System.ArgumentException">Thrown when the name is null, no parsers are given, or a discriminator is duplicated.</exception>
+    /// <exception cref="System.ArgumentNullException">Thrown when the name or a discriminator is null.</exception>
+    /// <exception cref="System.ArgumentException">Thrown when no parsers are given, or a discriminator is duplicated.</exception>
     /// <example><code>let! x = Parse.oneOf "type" [ "a", a; "b", b ]</code></example>
-    let oneOf (name:string) parsers : Parser<'r> =
-        if isNull name then
-            invalidArg (nameof name) "Discriminator name was null."
-
-        if List.isEmpty parsers then
-            invalidArg (nameof parsers) "The parser list was empty."
+    let oneOf (name:string) (parsers: (string * Parser<_>) list) : Parser<'r> =
+        notNull (nameof name) "Name was null." name
+        notEmpty (nameof parsers) "The parser list was empty." parsers
 
         let lookup = Dictionary<string, Parser<'r>>(StringComparer.Ordinal)
         for key, parser in parsers do
+            notNull (nameof parsers) "Discriminator was null." key
             if not (lookup.TryAdd(key, parser)) then
                 invalidArg (nameof parsers) $"Discriminator '%s{key}' was specified more than once."
 
@@ -917,9 +921,7 @@ module Parse =
     /// <exception cref="System.ArgumentException">Thrown when the list of parsers is empty.</exception>
     /// <example><code>let! x = Parse.attempt [ a; b ]</code></example>
     let attempt parsers : Parser<'r> =
-        if List.isEmpty parsers then
-            invalidArg (nameof parsers) "The parser list was empty."
-
+        notEmpty (nameof parsers) "The parser list was empty." parsers
         Parser (fun element ->
             let rec loop errors = function
                 | [] ->

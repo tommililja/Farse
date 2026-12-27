@@ -62,7 +62,7 @@ module PropTests =
 
         [<Fact>]
         let ``Should fail when path is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.tryGet} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.tryGet} to throw." (fun () ->
                 Prop.tryGet null Parse.int
                 |> ignore
             )
@@ -235,7 +235,7 @@ module PropTests =
 
         [<Fact>]
         let ``Should fail when path is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.get} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.get} to throw." (fun () ->
                 Prop.get null Parse.int
                 |> ignore
             )
@@ -396,7 +396,7 @@ module PropTests =
 
         [<Fact>]
         let ``Should fail when path is null`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.tryGet2} to throw." (fun () ->
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.tryGet2} to throw." (fun () ->
                 Prop.tryGet2 null Parse.int
                 |> ignore
             )
@@ -514,12 +514,11 @@ module PropTests =
 module PathTests =
 
     [<Theory>]
-    [<InlineData(@"prop\.prop2", """{ "prop.prop2": 1 }""")>]
-    [<InlineData(@"a.b\.c.d", """{ "a": { "b.c": { "d": 1 } } }""")>]
-    [<InlineData(@"prop\\.prop2", """{ "prop\\.prop2": 1 }""")>]
+    [<InlineData(@"prop\.prop2", """{ "prop\\": { "prop2": 1 } }""")>]
+    [<InlineData(@"a.b\.c", """{ "a": { "b\\": { "c": 1 } } }""")>]
+    [<InlineData(@"prop\\prop2", """{ "prop\\\\prop2": 1 }""")>]
     [<InlineData(@"prop\", """{ "prop\\": 1 }""")>]
     [<InlineData(@"", """{ "": 1 }""")>]
-    [<InlineData(@"\.", """{ ".": 1 }""")>]
     let ``Should parse an escaped or unusual path`` (path:string, json:string) =
         let get =
             Prop.get path Parse.int
@@ -547,6 +546,7 @@ module PathTests =
     [<InlineData("prop.")>]
     [<InlineData("prop..prop2")>]
     [<InlineData("prop.prop2.")>]
+    [<InlineData(@"\.")>]
     let ``Should fail when path has an empty segment`` (path:string) =
         Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.get} to throw." (fun () ->
             Prop.get path Parse.int
@@ -575,21 +575,72 @@ module PathTests =
             |> ignore
         )
 
+    [<Theory>]
+    [<InlineData("prop", """{ "prop": 1 }""")>]
+    [<InlineData("prop.prop2", """{ "prop.prop2": 1 }""")>]
+    [<InlineData("prop.prop2.prop3", """{ "prop.prop2.prop3": 1 }""")>]
+    [<InlineData(".", """{ ".": 1 }""")>]
+    [<InlineData(".prop", """{ ".prop": 1 }""")>]
+    [<InlineData("prop.", """{ "prop.": 1 }""")>]
+    [<InlineData("prop..prop2", """{ "prop..prop2": 1 }""")>]
+    [<InlineData(@"prop\.prop2", """{ "prop\\.prop2": 1 }""")>]
+    let ``Should parse a key as a literal property name`` (name:string, json:string) =
+        let get =
+            Prop.get (Prop.key name) Parse.int
+            |> Parser.parse json
+            |> Expect.wantOk $"Expected %s{nameof Prop.get} to succeed."
+
+        let tryGet =
+            Prop.tryGet (Prop.key name) Parse.int
+            |> Parser.parse json
+            |> Expect.wantOk $"Expected %s{nameof Prop.tryGet} to succeed."
+
+        let tryGet2 =
+            Prop.tryGet2 (Prop.key name) Parse.int
+            |> Parser.parse json
+            |> Expect.wantOk $"Expected %s{nameof Prop.tryGet2} to succeed."
+
+        Expect.equal Msg.none 1 get
+        Expect.equal Msg.none (Some 1) tryGet
+        Expect.equal Msg.none (Some (Some 1)) tryGet2
+
     [<Fact>]
-    let ``Should render a bracketed path for a name with an escaped dot`` () =
-        Prop.get "prop\.prop2" Parse.int
+    let ``Should parse a key as a segment of a path`` () =
+        let expected = 1
+        let actual =
+            Prop.get ("a." + Prop.key "b.c" + ".d") Parse.int
+            |> Parser.parse """{ "a": { "b.c": { "d": 1 } } }"""
+            |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+        Expect.equal Msg.none expected actual
+
+    [<Fact>]
+    let ``Should not treat a key as a path`` () =
+        Prop.get (Prop.key "prop.prop2") Parse.int
+        |> Parser.parse """{ "prop": { "prop2": 1 } }"""
+        |> Expect.parserError
+
+    [<Fact>]
+    let ``Should fail when key is null`` () =
+        Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.key} to throw." (fun () ->
+            Prop.key null
+            |> ignore
+        )
+
+    [<Fact>]
+    let ``Should render a bracketed path for a name with a literal dot`` () =
+        Prop.get (Prop.key "prop.prop2") Parse.int
         |> Parser.parse """{ "prop.prop2": "1" }"""
         |> Expect.parserError
 
     [<Fact>]
     let ``Should render a bracketed path for a name with a quote and a dot`` () =
-        Prop.get "prop's\.prop2" Parse.int
+        Prop.get (Prop.key "prop's.prop2") Parse.int
         |> Parser.parse """{ "prop's.prop2": "1" }"""
         |> Expect.parserError
 
     [<Fact>]
     let ``Should render dotted and bracketed segments in the same path`` () =
-        Prop.get "a.b\.c.d" Parse.int
+        Prop.get ("a." + Prop.key "b.c" + ".d") Parse.int
         |> Parser.parse """{ "a": { "b.c": { "d": "1" } } }"""
         |> Expect.parserError
 
