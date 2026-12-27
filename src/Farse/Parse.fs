@@ -184,13 +184,13 @@ module Parse =
 
     /// <summary>Parses a string as <c>System.String</c>.</summary>
     /// <example><code>let! string = "prop" &amp;= Parse.string</code></example>
-    let string = customError (_.GetString() >> Ok) ExpectedKind.String
+    let string = customError (_.GetString() >> nonNull >> Ok) ExpectedKind.String
 
     /// <summary>Parses a non-empty, non-whitespace string as <c>System.String</c>.</summary>
     /// <example><code>let! string = "prop" &amp;= Parse.stringNonEmpty</code></example>
     let stringNonEmpty =
         stringError (fun element ->
-            match element.GetString() with
+            match element.GetString() |> nonNull with
             | Empty -> Error "Expected a non-empty string."
             | string -> Ok string
         ) ExpectedKind.String
@@ -224,7 +224,7 @@ module Parse =
     let base64String =
         stringError (fun element ->
             match element.TryGetBytesFromBase64() with
-            | true, _ -> Ok <| element.GetString()
+            | true, _ -> Ok <| nonNull (element.GetString())
             | _ -> Error "Expected a base64 string."
         ) ExpectedKind.String
 
@@ -233,7 +233,7 @@ module Parse =
     let base64Bytes =
         stringError (fun element ->
             match element.TryGetBytesFromBase64() with
-            | true, bytes -> Ok bytes
+            | true, bytes -> Ok <| nonNull bytes
             | _ -> Error "Expected a base64 string."
         ) ExpectedKind.String
 
@@ -539,9 +539,9 @@ module Parse =
     /// <example><code>let! uri = "prop" &amp;= Parse.uri UriKind.Absolute</code></example>
     let uri (kind:UriKind) =
         stringError (fun element ->
-            let string = element.GetString()
+            let string = element.GetString() |> nonNull
             match Uri.TryCreate(string, kind) with
-            | true, uri -> Ok uri
+            | true, uri -> Ok <| nonNull uri
             | _ -> Error $"Expected a Uri '%O{kind}' string."
         ) ExpectedKind.String
 
@@ -549,9 +549,9 @@ module Parse =
     /// <example><code>let! version = "prop" &amp;= Parse.version</code></example>
     let version =
         stringError (fun element ->
-            let string = element.GetString()
+            let string = element.GetString() |> nonNull
             match Version.TryParse(string) with
-            | true, version -> Ok version
+            | true, version -> Ok <| nonNull version
             | _ -> Error "Expected a Version string."
         ) ExpectedKind.String
 
@@ -559,9 +559,9 @@ module Parse =
     /// <example><code>let! ip = "prop" &amp;= Parse.ipAddress</code></example>
     let ipAddress =
         stringError (fun element ->
-            let string = element.GetString()
+            let string = element.GetString() |> nonNull
             match IPAddress.TryParse(string) with
-            | true, ip -> Ok ip
+            | true, ip -> Ok <| nonNull ip
             | _ -> Error "Expected an IPAddress string."
         ) ExpectedKind.String
 
@@ -569,9 +569,9 @@ module Parse =
     /// <example><code>let! email = "prop" &amp;= Parse.mailAddress</code></example>
     let mailAddress =
         stringError (fun element ->
-            let string = element.GetString()
+            let string = element.GetString() |> nonNull
             match MailAddress.TryCreate(string) with
-            | true, email -> Ok email
+            | true, email -> Ok <| nonNull email
             | _ -> Error "Expected a MailAddress string."
         ) ExpectedKind.String
 
