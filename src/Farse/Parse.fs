@@ -177,7 +177,7 @@ module Parse =
     /// <example><code>let! char = "prop" &amp;= Parse.char</code></example>
     let char =
         stringError (fun element ->
-            match element.GetString() with
+            match element.GetString() |> nonNull with
             | string when string.Length = 1 -> Ok string[0]
             | _ -> Error "Expected a string length of 1."
         ) ExpectedKind.String
@@ -214,7 +214,7 @@ module Parse =
     let regex (regex:Regex) =
         notNull (nameof regex) "Regex was null." regex
         stringError (fun element ->
-            let string = element.GetString()
+            let string = element.GetString() |> nonNull
             if regex.IsMatch(string) then Ok string
             else Error $"Expected the string to match '%s{regex.ToString()}'."
         ) ExpectedKind.String
@@ -579,7 +579,7 @@ module Parse =
     /// <example><code>let! region = "prop" &amp;= Parse.regionInfo</code></example>
     let regionInfo =
         stringError (fun element ->
-            let string = element.GetString()
+            let string = element.GetString() |> nonNull
             try Ok <| RegionInfo(string)
             with :? ArgumentException as exn -> Error exn.Message
         ) ExpectedKind.String
@@ -908,7 +908,7 @@ module Parse =
                 |> ParseError.expected ExpectedKind.String (JsonPath.prop name) typeof<string>
                 |> Error.list
             | true, disc ->
-                let value = disc.GetString()
+                let value = disc.GetString() |> nonNull
                 match lookup.TryGetValue(value) with
                 | true, Parser parse -> parse element
                 | _ ->

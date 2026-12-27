@@ -10,7 +10,7 @@ Farse uses a computation expression and a few custom operators that simplify def
 
 ## Installation
 
-Farse targets `.NET 8.0` and above.
+Farse targets `.NET 10.0` and above.
 
 ```shell
 dotnet package add Farse
