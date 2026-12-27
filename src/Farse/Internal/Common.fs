@@ -7,19 +7,22 @@ open System.Text.Json
 [<AutoOpen>]
 module internal Common =
 
-    let inline (!) x y = x y |> not
+    [<AutoOpen>]
+    module Operators =
 
-    let inline nullArg name (msg:string) =
-        ArgumentNullException(name, msg) |> raise
+        let inline private nullArg name (msg:string) =
+            ArgumentNullException(name, msg) |> raise
 
-    let inline notNull (name:string) (msg:string) (x:'a | null) =
-        if isNull x then nullArg name msg
+        let inline notNull (name:string) (msg:string) (x:'a | null) =
+            if isNull x then nullArg name msg
 
-    let inline notWhitespace (name:string) (msg:string) (x:string) =
-        if String.forall Char.IsWhiteSpace x then invalidArg name msg
+        let inline notWhitespace (name:string) (msg:string) (x:string) =
+            if String.forall Char.IsWhiteSpace x then invalidArg name msg
 
-    let inline notEmpty name msg list =
-        if List.isEmpty list then invalidArg name msg
+        let inline notEmpty name msg list =
+            if List.isEmpty list then invalidArg name msg
+
+        let inline (!) x y = x y |> not
 
     module JsonDocumentOptions =
 
@@ -77,7 +80,7 @@ module internal Common =
             | Kind.Undefined -> JsonElement() // Undefined.
             | _ -> e.Clone()
 
-    module internal Key =
+    module Key =
 
         [<Literal>]
         let private Null = '\u0000'
