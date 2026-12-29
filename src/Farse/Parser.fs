@@ -123,8 +123,8 @@ module Parser =
                 try
                     parse document.RootElement
                     |> Result.mapError ParserError.Errors
-                with :? InvalidOperationException as exn when exn.Source = "System.Text.Json.Rethrowable" ->
-                    Error <| ParserError.Json exn // Text could not be decoded.
+                with InvalidText as exn ->
+                    Error <| ParserError.Json exn
         }
 
     let inline private parseDocumentAsync ([<InlineIfLambda>] fn) (Parser parse) =
@@ -146,8 +146,8 @@ module Parser =
                         use document = document
                         parse document.RootElement
                         |> Result.mapError ParserError.Errors
-                    with :? InvalidOperationException as exn when exn.Source = "System.Text.Json.Rethrowable" ->
-                        Error <| ParserError.Json exn // Text could not be decoded.
+                    with InvalidText as exn ->
+                        Error <| ParserError.Json exn
                 | Error exn -> Error <| ParserError.Json exn
         }
 

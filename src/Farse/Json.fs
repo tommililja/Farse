@@ -127,9 +127,8 @@ module Json =
             Ok <| fromElement document.RootElement
         with
             | :? JsonException
-            | :? ArgumentException as exn -> Error exn
-            | :? InvalidOperationException as exn when exn.Source = "System.Text.Json.Rethrowable" ->
-                Error exn // Text could not be decoded.
+            | :? ArgumentException
+            | InvalidText as exn -> Error exn
 
     let inline private parseDocumentAsync ([<InlineIfLambda>] fn) =
         task {
@@ -138,9 +137,8 @@ module Json =
                 return Ok <| fromElement document.RootElement
             with
                 | :? JsonException
-                | :? ArgumentException as exn -> return Error exn
-                | :? InvalidOperationException as exn when exn.Source = "System.Text.Json.Rethrowable" ->
-                    return Error exn // Text could not be decoded.
+                | :? ArgumentException
+                | InvalidText as exn -> return Error exn
         }
 
     /// <summary>Parses a <c>string</c> into a <c>Json</c>.</summary>

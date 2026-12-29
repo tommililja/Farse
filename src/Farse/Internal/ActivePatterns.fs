@@ -27,3 +27,9 @@ module internal ActivePatterns =
 
     let inline (|Empty|_|) string =
         String.IsNullOrWhiteSpace(string)
+
+    // Thrown when text can't be decoded, such as invalid UTF-8.
+    let (|InvalidText|_|) (exn:exn) =
+        match exn with
+        | :? InvalidOperationException -> exn.Source = "System.Text.Json.Rethrowable"
+        | _ -> false
