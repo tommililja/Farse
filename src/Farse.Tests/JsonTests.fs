@@ -3,6 +3,7 @@ namespace Farse.Tests
 #nowarn 3391
 
 open System
+open System.Buffers
 open System.Globalization
 open System.IO
 open System.Numerics
@@ -279,6 +280,12 @@ module JsonTests =
         |> Task.map (Expect.isError $"Expected %s{nameof Json.fromStreamAsync} to fail.")
 
     [<Fact>]
+    let ``Should fail to create Json from stream async when a string is not UTF-8`` () =
+        new MemoryStream(Bytes.latin1)
+        |> Json.fromStreamAsync CancellationToken.None
+        |> Task.map (Expect.isError $"Expected %s{nameof Json.fromStreamAsync} to fail.")
+
+    [<Fact>]
     let ``Should fail to create Json from stream async when JSON is empty`` () =
         String.Empty
         |> MemoryStream.ofString
@@ -304,6 +311,12 @@ module JsonTests =
         |> Expect.isError $"Expected %s{nameof Json.fromBytes} to fail."
 
     [<Fact>]
+    let ``Should fail to create Json from bytes when a string is not UTF-8`` () =
+        Bytes.latin1
+        |> Json.fromBytes
+        |> Expect.isError $"Expected %s{nameof Json.fromBytes} to fail."
+
+    [<Fact>]
     let ``Should create Json from memory``() =
         let expected = Json.asString Indented Json.example
         let actual =
@@ -322,6 +335,12 @@ module JsonTests =
         |> Expect.isError $"Expected %s{nameof Json.fromMemory} to fail."
 
     [<Fact>]
+    let ``Should fail to create Json from memory when a string is not UTF-8`` () =
+        ReadOnlyMemory<byte>(Bytes.latin1)
+        |> Json.fromMemory
+        |> Expect.isError $"Expected %s{nameof Json.fromMemory} to fail."
+
+    [<Fact>]
     let ``Should create Json from a sequence``() =
         let expected = Json.asString Indented Json.example
         let actual =
@@ -336,6 +355,12 @@ module JsonTests =
     let ``Should fail to create Json from sequence when JSON is invalid``() =
         "invalid"
         |> ReadOnlySequence.ofString
+        |> Json.fromSequence
+        |> Expect.isError $"Expected %s{nameof Json.fromSequence} to fail."
+
+    [<Fact>]
+    let ``Should fail to create Json from sequence when a string is not UTF-8`` () =
+        ReadOnlySequence<byte>(Bytes.latin1)
         |> Json.fromSequence
         |> Expect.isError $"Expected %s{nameof Json.fromSequence} to fail."
 

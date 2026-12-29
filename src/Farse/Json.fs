@@ -122,19 +122,25 @@ module Json =
         | Kind.Undefined -> invalidArg (nameof element) "Element was undefined."
 
     let inline private parseDocument ([<InlineIfLambda>] fn) =
-        try use document: JsonDocument = fn ()
+        try
+            use document: JsonDocument = fn ()
             Ok <| fromElement document.RootElement
         with
             | :? JsonException
             | :? ArgumentException as exn -> Error exn
+            | :? InvalidOperationException as exn when exn.Source = "System.Text.Json.Rethrowable" ->
+                Error exn // Text could not be decoded.
 
     let inline private parseDocumentAsync ([<InlineIfLambda>] fn) =
         task {
-            try use! document: JsonDocument = fn ()
+            try
+                use! document: JsonDocument = fn ()
                 return Ok <| fromElement document.RootElement
             with
                 | :? JsonException
                 | :? ArgumentException as exn -> return Error exn
+                | :? InvalidOperationException as exn when exn.Source = "System.Text.Json.Rethrowable" ->
+                    return Error exn // Text could not be decoded.
         }
 
     /// <summary>Parses a <c>string</c> into a <c>Json</c>.</summary>

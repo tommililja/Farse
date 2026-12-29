@@ -81,7 +81,8 @@ module Parse =
         Parser (fun element ->
             match expectedKind with
             | IsExpectedKind element ->
-                try match fn element with
+                try
+                    match fn element with
                     | Ok x -> Ok x
                     | Error msg ->
                         element
