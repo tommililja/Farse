@@ -122,19 +122,23 @@ module Json =
         | Kind.Undefined -> invalidArg (nameof element) "Element was undefined."
 
     let inline private parseDocument ([<InlineIfLambda>] fn) =
-        try use document: JsonDocument = fn ()
+        try
+            use document: JsonDocument = fn ()
             Ok <| fromElement document.RootElement
         with
             | :? JsonException
-            | :? ArgumentException as exn -> Error exn
+            | :? ArgumentException
+            | InvalidText as exn -> Error exn
 
     let inline private parseDocumentAsync ([<InlineIfLambda>] fn) =
         task {
-            try use! document: JsonDocument = fn ()
+            try
+                use! document: JsonDocument = fn ()
                 return Ok <| fromElement document.RootElement
             with
                 | :? JsonException
-                | :? ArgumentException as exn -> return Error exn
+                | :? ArgumentException
+                | InvalidText as exn -> return Error exn
         }
 
     /// <summary>Parses a <c>string</c> into a <c>Json</c>.</summary>

@@ -113,14 +113,18 @@ module Parser =
     let inline private parseDocument ([<InlineIfLambda>] fn) (Parser parse) =
         result {
             use! document:JsonDocument =
-                try Ok <| fn ()
+                try
+                    Ok <| fn ()
                 with
                     | :? JsonException
                     | :? ArgumentException as exn -> Error <| ParserError.Json exn
 
             return!
-                parse document.RootElement
-                |> Result.mapError ParserError.Errors
+                try
+                    parse document.RootElement
+                    |> Result.mapError ParserError.Errors
+                with InvalidText as exn ->
+                    Error <| ParserError.Json exn
         }
 
     let inline private parseDocumentAsync ([<InlineIfLambda>] fn) (Parser parse) =
@@ -138,9 +142,12 @@ module Parser =
             return
                 match document with
                 | Ok (document:JsonDocument) ->
-                    use document = document
-                    parse document.RootElement
-                    |> Result.mapError ParserError.Errors
+                    try
+                        use document = document
+                        parse document.RootElement
+                        |> Result.mapError ParserError.Errors
+                    with InvalidText as exn ->
+                        Error <| ParserError.Json exn
                 | Error exn -> Error <| ParserError.Json exn
         }
 

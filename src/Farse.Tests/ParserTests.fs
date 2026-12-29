@@ -1,6 +1,8 @@
 namespace Farse.Tests
 
 open System
+open System.Buffers
+open System.IO
 open System.Text.Json
 open System.Threading
 open Expecto.Flip
@@ -240,6 +242,16 @@ module ParserTests =
             |> Parser.parseWith "[ 1, 2, 3, ]" options
             |> Expect.parserError
 
+        [<Fact>]
+        let ``Should not catch exceptions from functions`` () =
+            Expect.throwsT<InvalidOperationException> $"Expected %s{nameof Parser.parse} to throw." (fun () ->
+                let result:Result<int, ParserError> =
+                    Parse.int
+                    |> Parser.map (fun _ -> raise <| InvalidOperationException())
+                    |> Parser.parse "1"
+                ignore result
+            )
+
     module ParseAsync =
 
         [<Fact>]
@@ -274,6 +286,12 @@ module ParserTests =
         let ``Should fail when parsing JSON that is not allowed`` () =
             Parse.int
             |> Parser.parseWithAsync (MemoryStream.ofString "[ 1, 2, 3, ]") options CancellationToken.None
+            |> Task.bind Expect.parserError
+
+        [<Fact>]
+        let ``Should fail when a string is not UTF-8`` () =
+            Parse.string
+            |> Parser.parseAsync (new MemoryStream(Bytes.latin1)) CancellationToken.None
             |> Task.bind Expect.parserError
 
     module ParseBytes =
@@ -311,6 +329,12 @@ module ParserTests =
             |> Parser.parseBytesWith (String.asBytes "[ 1, 2, 3, ]") options
             |> Expect.parserError
 
+        [<Fact>]
+        let ``Should fail when a string is not UTF-8`` () =
+            Parse.string
+            |> Parser.parseBytes Bytes.latin1
+            |> Expect.parserError
+
     module ParseMemory =
 
         [<Fact>]
@@ -340,6 +364,12 @@ module ParserTests =
             |> Parser.parseMemoryWith (ReadOnlyMemory.ofString "[ 1, 2, 3, ]") options
             |> Expect.parserError
 
+        [<Fact>]
+        let ``Should fail when a string is not UTF-8`` () =
+            Parse.string
+            |> Parser.parseMemory (ReadOnlyMemory<byte>(Bytes.latin1))
+            |> Expect.parserError
+
     module ParseSequence =
 
         [<Fact>]
@@ -367,4 +397,10 @@ module ParserTests =
         let ``Should fail when parsing JSON that is not allowed`` () =
             Parse.int
             |> Parser.parseSequenceWith (ReadOnlySequence.ofString "[ 1, 2, 3, ]") options
+            |> Expect.parserError
+
+        [<Fact>]
+        let ``Should fail when a string is not UTF-8`` () =
+            Parse.string
+            |> Parser.parseSequence (ReadOnlySequence<byte>(Bytes.latin1))
             |> Expect.parserError

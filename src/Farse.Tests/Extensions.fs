@@ -82,6 +82,10 @@ module String =
     let asBytes (string:string) =
         Encoding.UTF8.GetBytes(string)
 
+module Bytes =
+
+    let latin1 = Encoding.Latin1.GetBytes("\"Tést\"")
+
 module Instant =
 
     let asString = InstantPattern.General.Format
