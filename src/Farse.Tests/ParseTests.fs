@@ -562,6 +562,12 @@ module ParseTests =
             |> Expect.parserError
 
         [<Fact>]
+        let ``Should fail when a bigint string has an exponent`` () =
+            Parse.stringNumber<bigint>
+            |> Parser.parse "\"1e3\""
+            |> Expect.parserError
+
+        [<Fact>]
         let ``Should fail when an int string has a fractional part`` () =
             Parse.stringNumber<int>
             |> Parser.parse "\"1.234\""

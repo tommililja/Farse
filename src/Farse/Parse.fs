@@ -197,13 +197,20 @@ module Parse =
         ) ExpectedKind.String
 
     /// <summary>Parses a string as <c>System.Numerics.INumber</c>.</summary>
-    /// <remarks>Accepts a sign, decimal point and exponent, but no whitespace. Floating-point types also accept <c>NaN</c> and <c>Infinity</c>.</remarks>
+    /// <remarks>
+    ///     Accepts a sign, decimal point and exponent, but no whitespace. Floating-point types also accept <c>NaN</c> and <c>Infinity</c>.
+    ///     Exponents are not accepted for <c>bigint</c>, as large exponents are very slow to parse.
+    /// </remarks>
     /// <example><code>let! int = "prop" &amp;= Parse.stringNumber&lt;int&gt;</code></example>
     let stringNumber<'r when 'r :> INumber<'r>> =
+        let numberStyles =
+            let style = NumberStyles.AllowLeadingSign ||| NumberStyles.AllowDecimalPoint
+            if typeof<'r> = typeof<BigInteger> then style
+            else style ||| NumberStyles.AllowExponent
+
         stringError (fun element ->
             let string = element.GetString()
-            let style = NumberStyles.AllowLeadingSign ||| NumberStyles.AllowDecimalPoint ||| NumberStyles.AllowExponent
-            match 'r.TryParse(string, style, CultureInfo.InvariantCulture) with
+            match 'r.TryParse(string, numberStyles, CultureInfo.InvariantCulture) with
             | true, number -> Ok number
             | _ -> Error <| expected<'r> "string"
         ) ExpectedKind.String
