@@ -21,27 +21,27 @@ dotnet package add Farse
 The benchmarks can be found [here](https://github.com/tommililja/Farse/blob/main/src/Farse.Benchmarks/Benchmarks.fs).
 
 ```shell
-BenchmarkDotNet v0.16.0-preview.2, macOS 27.2.1 (26B131) [Darwin 27.2.0]
+BenchmarkDotNet v0.16.0-preview.2, macOS 27.3.1 (26C91) [Darwin 27.3.0]
 Apple M1 Pro, 1 CPU, 8 logical and 8 physical cores
-Memory: 16 GB Total, 0.08 GB Available
+Memory: 16 GB Total, 0.09 GB Available
 .NET SDK 11.0.100
   [Host]     : .NET 11.0.0 (11.0.0, 11.0.26.53018), Arm64 RyuJIT armv8.0-a DEBUG
   DefaultJob : .NET 11.0.0 (11.0.0, 11.0.26.53018), Arm64 RyuJIT armv8.0-a
 ```
 
 ```shell
-| Method                 | Mean      | Ratio | Gen0     | Gen1    | Allocated | Alloc Ratio |
-|----------------------- |----------:|------:|---------:|--------:|----------:|------------:|
-| System.Text.Json       | 126.41 us |  0.89 |   7.0801 |  0.7324 |  44.63 KB |        0.81 |
-| Farse                  | 141.84 us |  1.00 |   8.7891 |  0.9766 |   54.8 KB |        1.00 |
-| System.Text.Json*      |  98.24 us |  0.69 |  10.9863 |  1.4648 |  67.47 KB |        1.23 |
-| Newtonsoft.Json*       | 225.71 us |  1.59 |  41.0156 |  5.6152 | 252.12 KB |        4.60 |
-| Thoth.System.Text.Json | 233.26 us |  1.64 |  39.7949 |  5.1270 | 244.99 KB |        4.47 |
-| Newtonsoft.Json        | 282.91 us |  1.99 |  88.3789 | 61.5234 | 542.18 KB |        9.89 |
-| Thoth.Json.Net         | 407.01 us |  2.87 | 113.2813 | 66.4063 | 696.61 KB |       12.71 |
-```
+| Method                      | Mean      | Ratio | Gen0     | Gen1    | Allocated | Alloc Ratio |
+|---------------------------- |----------:|------:|---------:|--------:|----------:|------------:|
+| System.Text.Json*           |  69.17 us |  0.68 |  10.9863 |  1.4648 |  67.47 KB |        1.23 |
+| System.Text.Json            |  84.91 us |  0.83 |   7.2021 |  0.9766 |  44.63 KB |        0.81 |
+| Farse                       | 102.17 us |  1.00 |   8.9111 |  1.0986 |  54.78 KB |        1.00 |
+| Thoth.Json.System.Text.Json | 188.53 us |  1.85 |  39.7949 |  5.1270 | 244.99 KB |        4.47 |
+| Newtonsoft.Json*            | 205.79 us |  2.01 |  41.0156 |  5.6152 | 252.12 KB |        4.60 |
+| Newtonsoft.Json             | 257.05 us |  2.52 |  88.3789 | 44.4336 | 542.18 KB |        9.90 |
+| Thoth.Json.Net              | 382.18 us |  3.74 | 113.2813 | 66.4063 | 696.61 KB |       12.72 |
 
-\* Reflection
+* Reflection
+```
 
 ## Example
 
