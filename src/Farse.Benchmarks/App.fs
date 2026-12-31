@@ -1,17 +1,18 @@
-namespace Farse.Benchmarks
-
 open BenchmarkDotNet.Configs
 open BenchmarkDotNet.Reports
 open BenchmarkDotNet.Running
+open Farse.Benchmarks
 
-module App =
-
+[<EntryPoint>]
+let main args =
     let config =
         ManualConfig
             .Create(DefaultConfig.Instance)
             .WithSummaryStyle(SummaryStyle.Default)
             .HideColumns("Error", "StdDev", "RatioSD")
 
-    let summary =
+    let _summary =
         BenchmarkRunner
-            .Run<ParserBenchmarks>(config)
+            .Run<ParserBenchmarks>(config, args)
+
+    0
