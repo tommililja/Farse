@@ -50,7 +50,7 @@ module BenchmarkData =
                     JObj [
                         "plan", JStr "pro"
                         "isCanceled", JBit false
-                        "renewsAt", JStr "2026-12-25T10:30:00Z"
+                        "renewsAt", JStr "2026-12-25T10:30:00"
                     ]
                 "tags",
                     JArr [
@@ -65,7 +65,7 @@ type ParserBenchmarks() =
 
     let json =
         BenchmarkData.json 100
-        |> Json.asString Indented
+        |> Json.asString Raw
 
     let options = JsonSerializerOptions (
         PropertyNameCaseInsensitive = true
@@ -87,7 +87,7 @@ type ParserBenchmarks() =
             and! subscription = "subscription" &= parser {
                 let! plan = "plan" &= Parse.string
                 and! isCanceled = "isCanceled" &= Parse.bool
-                and! renewsAt = "renewsAt" ?= Parse.dateTimeUtc
+                and! renewsAt = "renewsAt" ?= Parse.dateTime
 
                 return {
                     Plan = plan
@@ -213,7 +213,7 @@ type ParserBenchmarks() =
         |> Thoth.Json.Net.Decode.fromString thothJsonNet
         |> Result.defaultWith failwith
 
-    [<Benchmark(Description = "Thoth.System.Text.Json")>]
+    [<Benchmark(Description = "Thoth.Json.System.Text.Json")>]
     member _.ThothSystemTextJson() =
         json
         |> System.Text.Json.Decode.fromString thothSystemTextJson
