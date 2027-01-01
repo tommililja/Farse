@@ -127,7 +127,6 @@ module internal Common =
         let private fromGenericType (args:string array) name =
             let first = args[0]
             let joined = String.concat ", " args
-
             match name with
             | "FSharpOption" -> $"%s{first} option"
             | "FSharpValueOption" -> $"%s{first} voption"

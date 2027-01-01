@@ -29,9 +29,11 @@ module PropTests =
 
         [<Fact>]
         let ``Should fail when element is null`` () =
-            Prop.tryGet "prop" Parse.int
-            |> Parser.parse "null"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Null.", Some "null" ]
+            let actual =
+                Prop.tryGet "prop" Parse.int
+                |> Parser.parse "null"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse undefined property as None`` () =
@@ -43,29 +45,35 @@ module PropTests =
             Expect.equal Msg.none expected actual
 
         [<Fact>]
-        let ``Should fail when property is a different kind``() =
-            Prop.tryGet "prop" Parse.int
-            |> Parser.parse """{ "prop": "1" }"""
-            |> Expect.parserError
+        let ``Should fail when property is a different kind`` () =
+            let expected = [ "$.prop", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Prop.tryGet "prop" Parse.int
+                |> Parser.parse """{ "prop": "1" }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
-        let ``Should fail when property is invalid``() =
-            Prop.tryGet "prop" Parse.int
-            |> Parser.parse """{ "prop": 1.1 }"""
-            |> Expect.parserError
+        let ``Should fail when property is invalid`` () =
+            let expected = [ "$.prop", [], typeof<int>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Prop.tryGet "prop" Parse.int
+                |> Parser.parse """{ "prop": 1.1 }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Prop.tryGet "prop" Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.tryGet "prop" Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when path is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.tryGet} to throw." (fun () ->
+            let actual () =
                 Prop.tryGet null Parse.int
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.tryGet} to throw." actual
 
     module TryGetTraverse =
 
@@ -80,15 +88,17 @@ module PropTests =
 
         [<Fact>]
         let ``Should fail when element is null`` () =
-            Prop.tryGet "prop.prop2.prop3" Parse.int
-            |> Parser.parse "null"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Null.", Some "null" ]
+            let actual =
+                Prop.tryGet "prop.prop2.prop3" Parse.int
+                |> Parser.parse "null"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse first null property as None`` () =
             let expected = None
             let actual =
-                Prop.tryGet "prop.prop2.pro3" Parse.int
+                Prop.tryGet "prop.prop2.prop3" Parse.int
                 |> Parser.parse """{ "prop": null }"""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
             Expect.equal Msg.none expected actual
@@ -139,34 +149,44 @@ module PropTests =
             Expect.equal Msg.none expected actual
 
         [<Fact>]
-        let ``Should fail when property is a different kind``() =
-            Prop.tryGet "prop.prop2" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": "1" } }"""
-            |> Expect.parserError
+        let ``Should fail when property is a different kind`` () =
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Prop.tryGet "prop.prop2" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": "1" } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
-        let ``Should fail when property is invalid``() =
-            Prop.tryGet "prop.prop2" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": 1.1 } }"""
-            |> Expect.parserError
+        let ``Should fail when property is invalid`` () =
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Prop.tryGet "prop.prop2" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": 1.1 } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Prop.tryGet "prop.prop2.prop3" Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.tryGet "prop.prop2.prop3" Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when first property is not an object`` () =
-            Prop.tryGet "prop.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": [] }"""
-            |> Expect.parserError
+            let expected = [ "$.prop", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.tryGet "prop.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": [] }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when intermediate property is not an object`` () =
-            Prop.tryGet "prop.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": [] } }"""
-            |> Expect.parserError
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.tryGet "prop.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": [] } }"""
+            Expect.parserErrors expected actual
 
     module Get =
 
@@ -199,46 +219,58 @@ module PropTests =
 
         [<Fact>]
         let ``Should fail when property is null`` () =
-            Prop.get "prop" Parse.int
-            |> Parser.parse """{ "prop": null }"""
-            |> Expect.parserError
+            let expected = [ "$.prop", [], typeof<int>, "Expected Number, but got Null.", Some "null" ]
+            let actual =
+                Prop.get "prop" Parse.int
+                |> Parser.parse """{ "prop": null }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when property is undefined`` () =
-            Prop.get "missing" Parse.int
-            |> Parser.parse """{ "prop": 1 }"""
-            |> Expect.parserError
+            let expected = [ "$.missing", [], typeof<int>, "Missing required property.", None ]
+            let actual =
+                Prop.get "missing" Parse.int
+                |> Parser.parse """{ "prop": 1 }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
-        let ``Should fail when property is a different kind``() =
-            Prop.get "prop" Parse.int
-            |> Parser.parse """{ "prop": "1" }"""
-            |> Expect.parserError
+        let ``Should fail when property is a different kind`` () =
+            let expected = [ "$.prop", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Prop.get "prop" Parse.int
+                |> Parser.parse """{ "prop": "1" }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
-        let ``Should fail when property is invalid``() =
-            Prop.get "prop" Parse.int
-            |> Parser.parse """{ "prop": 1.1 }"""
-            |> Expect.parserError
+        let ``Should fail when property is invalid`` () =
+            let expected = [ "$.prop", [], typeof<int>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Prop.get "prop" Parse.int
+                |> Parser.parse """{ "prop": 1.1 }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Prop.get "prop" Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.get "prop" Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is null`` () =
-            Prop.get "prop" Parse.int
-            |> Parser.parse "null"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Null.", Some "null" ]
+            let actual =
+                Prop.get "prop" Parse.int
+                |> Parser.parse "null"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when path is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.get} to throw." (fun () ->
+            let actual () =
                 Prop.get null Parse.int
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.get} to throw." actual
 
     module GetTraverse =
 
@@ -271,75 +303,99 @@ module PropTests =
 
         [<Fact>]
         let ``Should fail when first property is null`` () =
-            Prop.get "prop.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": null }"""
-            |> Expect.parserError
+            let expected = [ "$.prop", [], typeof<int>, "Expected Object, but got Null.", Some "null" ]
+            let actual =
+                Prop.get "prop.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": null }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when intermediate property is null`` () =
-            Prop.get "prop.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": null } }"""
-            |> Expect.parserError
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected Object, but got Null.", Some "null" ]
+            let actual =
+                Prop.get "prop.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": null } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when last property is null`` () =
-            Prop.get "prop.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": { "prop3": null } } }"""
-            |> Expect.parserError
+            let expected = [ "$.prop.prop2.prop3", [], typeof<int>, "Expected Number, but got Null.", Some "null" ]
+            let actual =
+                Prop.get "prop.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": { "prop3": null } } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when first property is undefined`` () =
-            Prop.get "missing.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": { "prop3": 1 } } }"""
-            |> Expect.parserError
+            let expected = [ "$.missing", [], typeof<int>, "Missing required property.", None ]
+            let actual =
+                Prop.get "missing.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": { "prop3": 1 } } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when intermediate property is undefined`` () =
-            Prop.get "prop.missing.prop3" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": { "prop3": 1 } } }"""
-            |> Expect.parserError
+            let expected = [ "$.prop.missing", [], typeof<int>, "Missing required property.", None ]
+            let actual =
+                Prop.get "prop.missing.prop3" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": { "prop3": 1 } } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when last property is undefined`` () =
-            Prop.get "prop.prop2.missing" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": { "prop3": 1 } } }"""
-            |> Expect.parserError
+            let expected = [ "$.prop.prop2.missing", [], typeof<int>, "Missing required property.", None ]
+            let actual =
+                Prop.get "prop.prop2.missing" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": { "prop3": 1 } } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
-        let ``Should fail when property is a different kind``() =
-            Prop.get "prop.prop2" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": "1" } }"""
-            |> Expect.parserError
+        let ``Should fail when property is a different kind`` () =
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Prop.get "prop.prop2" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": "1" } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
-        let ``Should fail when property is invalid``() =
-            Prop.get "prop.prop2" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": 1.1 } }"""
-            |> Expect.parserError
+        let ``Should fail when property is invalid`` () =
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Prop.get "prop.prop2" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": 1.1 } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is null`` () =
-            Prop.get "prop.prop2.prop3" Parse.int
-            |> Parser.parse "null"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Null.", Some "null" ]
+            let actual =
+                Prop.get "prop.prop2.prop3" Parse.int
+                |> Parser.parse "null"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Prop.get "prop.prop2.prop3" Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.get "prop.prop2.prop3" Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when first property is not an object`` () =
-            Prop.get "prop.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": [] }"""
-            |> Expect.parserError
+            let expected = [ "$.prop", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.get "prop.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": [] }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when intermediate property is not an object`` () =
-            Prop.get "prop.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": [] } }"""
-            |> Expect.parserError
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.get "prop.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": [] } }"""
+            Expect.parserErrors expected actual
 
     module TryGet2 =
 
@@ -363,9 +419,11 @@ module PropTests =
 
         [<Fact>]
         let ``Should fail when element is null`` () =
-            Prop.tryGet2 "prop" Parse.int
-            |> Parser.parse "null"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Null.", Some "null" ]
+            let actual =
+                Prop.tryGet2 "prop" Parse.int
+                |> Parser.parse "null"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse undefined property as None`` () =
@@ -377,29 +435,35 @@ module PropTests =
             Expect.equal Msg.none expected actual
 
         [<Fact>]
-        let ``Should fail when property is a different kind``() =
-            Prop.tryGet2 "prop" Parse.int
-            |> Parser.parse """{ "prop": "1" }"""
-            |> Expect.parserError
+        let ``Should fail when property is a different kind`` () =
+            let expected = [ "$.prop", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Prop.tryGet2 "prop" Parse.int
+                |> Parser.parse """{ "prop": "1" }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
-        let ``Should fail when property is invalid``() =
-            Prop.tryGet2 "prop" Parse.int
-            |> Parser.parse """{ "prop": 1.1 }"""
-            |> Expect.parserError
+        let ``Should fail when property is invalid`` () =
+            let expected = [ "$.prop", [], typeof<int>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Prop.tryGet2 "prop" Parse.int
+                |> Parser.parse """{ "prop": 1.1 }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Prop.tryGet2 "prop" Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.tryGet2 "prop" Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when path is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.tryGet2} to throw." (fun () ->
+            let actual () =
                 Prop.tryGet2 null Parse.int
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.tryGet2} to throw." actual
 
     module TryGet2Traverse =
 
@@ -423,15 +487,17 @@ module PropTests =
 
         [<Fact>]
         let ``Should fail when element is null`` () =
-            Prop.tryGet2 "prop.prop2.prop3" Parse.int
-            |> Parser.parse "null"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Null.", Some "null" ]
+            let actual =
+                Prop.tryGet2 "prop.prop2.prop3" Parse.int
+                |> Parser.parse "null"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse first null property as None`` () =
             let expected = None
             let actual =
-                Prop.tryGet2 "prop.prop2.pro3" Parse.int
+                Prop.tryGet2 "prop.prop2.prop3" Parse.int
                 |> Parser.parse """{ "prop": null }"""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
             Expect.equal Msg.none expected actual
@@ -446,7 +512,7 @@ module PropTests =
             Expect.equal Msg.none expected actual
 
         [<Fact>]
-        let ``Should parse last null property as None`` () =
+        let ``Should parse last null property as Some None`` () =
             let expected = Some None
             let actual =
                 Prop.tryGet2 "prop.prop2.prop3" Parse.int
@@ -482,34 +548,44 @@ module PropTests =
             Expect.equal Msg.none expected actual
 
         [<Fact>]
-        let ``Should fail when property is a different kind``() =
-            Prop.tryGet2 "prop.prop2" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": "1" } }"""
-            |> Expect.parserError
+        let ``Should fail when property is a different kind`` () =
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Prop.tryGet2 "prop.prop2" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": "1" } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
-        let ``Should fail when property is invalid``() =
-            Prop.tryGet2 "prop.prop2" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": 1.1 } }"""
-            |> Expect.parserError
+        let ``Should fail when property is invalid`` () =
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Prop.tryGet2 "prop.prop2" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": 1.1 } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Prop.tryGet2 "prop.prop2.prop3" Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.tryGet2 "prop.prop2.prop3" Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when first property is not an object`` () =
-            Prop.tryGet2 "prop.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": [] }"""
-            |> Expect.parserError
+            let expected = [ "$.prop", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.tryGet2 "prop.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": [] }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when intermediate property is not an object`` () =
-            Prop.tryGet2 "prop.prop2.prop3" Parse.int
-            |> Parser.parse """{ "prop": { "prop2": [] } }"""
-            |> Expect.parserError
+            let expected = [ "$.prop.prop2", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Prop.tryGet2 "prop.prop2.prop3" Parse.int
+                |> Parser.parse """{ "prop": { "prop2": [] } }"""
+            Expect.parserErrors expected actual
 
 module PathTests =
 
@@ -535,9 +611,9 @@ module PathTests =
             |> Parser.parse json
             |> Expect.wantOk $"Expected %s{nameof Prop.tryGet2} to succeed."
 
-        Expect.equal Msg.none 1 get
-        Expect.equal Msg.none (Some 1) tryGet
-        Expect.equal Msg.none (Some (Some 1)) tryGet2
+        let expected = 1, Some 1, Some (Some 1)
+        let actual = get, tryGet, tryGet2
+        Expect.equal Msg.none expected actual
 
     [<Theory>]
     [<InlineData(".")>]
@@ -548,32 +624,20 @@ module PathTests =
     [<InlineData("prop.prop2.")>]
     [<InlineData(@"\.")>]
     let ``Should fail when path has an empty segment`` (path:string) =
-        Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.get} to throw." (fun () ->
+        let get () =
             Prop.get path Parse.int
             |> ignore
-        )
-        Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.tryGet} to throw." (fun () ->
+
+        let tryGet () =
             Prop.tryGet path Parse.int
             |> ignore
-        )
-        Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.tryGet2} to throw." (fun () ->
+
+        let tryGet2 () =
             Prop.tryGet2 path Parse.int
             |> ignore
-        )
-
-    [<Fact>]
-    let ``Should fail when path ends with a dot`` () =
-        Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.get} to throw." (fun () ->
-            Prop.get "prop." Parse.int
-            |> ignore
-        )
-
-    [<Fact>]
-    let ``Should fail when path has consecutive dots`` () =
-        Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.get} to throw." (fun () ->
-            Prop.get "prop..prop2" Parse.int
-            |> ignore
-        )
+        Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.get} to throw." get
+        Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.tryGet} to throw." tryGet
+        Expect.throwsT<ArgumentException> $"Expected %s{nameof Prop.tryGet2} to throw." tryGet2
 
     [<Theory>]
     [<InlineData("prop", """{ "prop": 1 }""")>]
@@ -600,9 +664,9 @@ module PathTests =
             |> Parser.parse json
             |> Expect.wantOk $"Expected %s{nameof Prop.tryGet2} to succeed."
 
-        Expect.equal Msg.none 1 get
-        Expect.equal Msg.none (Some 1) tryGet
-        Expect.equal Msg.none (Some (Some 1)) tryGet2
+        let expected = 1, Some 1, Some (Some 1)
+        let actual = get, tryGet, tryGet2
+        Expect.equal Msg.none expected actual
 
     [<Fact>]
     let ``Should parse a key as a segment of a path`` () =
@@ -615,34 +679,42 @@ module PathTests =
 
     [<Fact>]
     let ``Should not treat a key as a path`` () =
-        Prop.get (Prop.key "prop.prop2") Parse.int
-        |> Parser.parse """{ "prop": { "prop2": 1 } }"""
-        |> Expect.parserError
+        let expected = [ "$['prop.prop2']", [], typeof<int>, "Missing required property.", None ]
+        let actual =
+            Prop.get (Prop.key "prop.prop2") Parse.int
+            |> Parser.parse """{ "prop": { "prop2": 1 } }"""
+        Expect.parserErrors expected actual
 
     [<Fact>]
     let ``Should fail when key is null`` () =
-        Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.key} to throw." (fun () ->
+        let actual () =
             Prop.key null
             |> ignore
-        )
+        Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Prop.key} to throw." actual
 
     [<Fact>]
     let ``Should render a bracketed path for a name with a literal dot`` () =
-        Prop.get (Prop.key "prop.prop2") Parse.int
-        |> Parser.parse """{ "prop.prop2": "1" }"""
-        |> Expect.parserError
+        let expected = [ "$['prop.prop2']", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+        let actual =
+            Prop.get (Prop.key "prop.prop2") Parse.int
+            |> Parser.parse """{ "prop.prop2": "1" }"""
+        Expect.parserErrors expected actual
 
     [<Fact>]
     let ``Should render a bracketed path for a name with a quote and a dot`` () =
-        Prop.get (Prop.key "prop's.prop2") Parse.int
-        |> Parser.parse """{ "prop's.prop2": "1" }"""
-        |> Expect.parserError
+        let expected = [ """$['prop\'s.prop2']""", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+        let actual =
+            Prop.get (Prop.key "prop's.prop2") Parse.int
+            |> Parser.parse """{ "prop's.prop2": "1" }"""
+        Expect.parserErrors expected actual
 
     [<Fact>]
     let ``Should render dotted and bracketed segments in the same path`` () =
-        Prop.get ("a." + Prop.key "b.c" + ".d") Parse.int
-        |> Parser.parse """{ "a": { "b.c": { "d": "1" } } }"""
-        |> Expect.parserError
+        let expected = [ "$.a['b.c'].d", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+        let actual =
+            Prop.get ("a." + Prop.key "b.c" + ".d") Parse.int
+            |> Parser.parse """{ "a": { "b.c": { "d": "1" } } }"""
+        Expect.parserErrors expected actual
 
 module JsonPathTests =
 
@@ -652,7 +724,8 @@ module JsonPathTests =
     [<InlineData("_a1", "._a1")>]
     [<InlineData("camelCase42", ".camelCase42")>]
     let ``Should render a dotted segment for a shorthand name`` (name:string, expected:string) =
-        Expect.equal Msg.none expected (JsonPath.segment name)
+        let actual = JsonPath.segment name
+        Expect.equal Msg.none expected actual
 
     [<Theory>]
     [<InlineData("my key", "['my key']")>]
@@ -665,13 +738,16 @@ module JsonPathTests =
     [<InlineData("[0]", "['[0]']")>]
     [<InlineData("名前", "['名前']")>]
     let ``Should render a bracketed segment for a non-shorthand name`` (name:string, expected:string) =
-        Expect.equal Msg.none expected (JsonPath.segment name)
+        let actual = JsonPath.segment name
+        Expect.equal Msg.none expected actual
 
     [<Theory>]
     [<InlineData("")>]
     [<InlineData(null)>]
     let ``Should render an empty bracketed segment for a null or empty name`` (name:string) =
-        Expect.equal Msg.none "['']" (JsonPath.segment name)
+        let expected = "['']"
+        let actual = JsonPath.segment name
+        Expect.equal Msg.none expected actual
 
     [<Theory>]
     [<InlineData("prop's", @"['prop\'s']")>]
@@ -686,11 +762,14 @@ module JsonPathTests =
     [<InlineData("\u0001", @"['\u0001']")>]
     [<InlineData("\u001F", @"['\u001f']")>]
     let ``Should escape special characters in a bracketed segment`` (name:string, expected:string) =
-        Expect.equal Msg.none expected (JsonPath.segment name)
+        let actual = JsonPath.segment name
+        Expect.equal Msg.none expected actual
 
     [<Theory>]
     [<InlineData(" ")>]
     [<InlineData("~")>]
     [<InlineData("\u007F")>]
     let ``Should not escape printable non-shorthand characters`` (name:string) =
-        Expect.equal Msg.none $"['%s{name}']" (JsonPath.segment name)
+        let expected = $"['%s{name}']"
+        let actual = JsonPath.segment name
+        Expect.equal Msg.none expected actual

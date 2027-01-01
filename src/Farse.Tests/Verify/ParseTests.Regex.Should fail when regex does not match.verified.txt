@@ -1,7 +1,0 @@
-﻿Parser yielded 1 error[s].
-
-  Error[0]:
-    at $
-     | Tried parsing 'string.
-     | Expected the string to match '^[0-9]+$'.
-     = "abc"

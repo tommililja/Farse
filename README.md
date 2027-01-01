@@ -540,8 +540,6 @@ and field () =
 
 ## Errors
 
-More examples can be found [here](https://github.com/tommililja/Farse/tree/main/src/Farse.Tests/Verify).
-
 `ParserError` can be converted to a formatted string:
 
 ```fsharp
