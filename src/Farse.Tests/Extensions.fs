@@ -5,58 +5,65 @@ open System.Buffers
 open System.IO
 open System.Text
 open System.Text.Json
-open System.Threading.Tasks
 open Expecto.Flip
 open NodaTime.Text
-open VerifyTests
-open VerifyXunit
 open Farse
-
-module Json =
-
-    let example =
-        JObj [
-            "id", JStr "c8eae96a-025d-4bc9-88f8-f204e95f2883"
-            "name", JStr "Alice"
-            "age", JNil
-            "email", JStr "alice@domain.com"
-            "profiles",
-                JArr [
-                    JStr "01458283-b6e3-4ae7-ae54-a68eb587cdc0"
-                    JStr "927eb20f-cd62-470c-aafc-c3ce6b9248b0"
-                    JStr "bf00d1e2-ee53-4969-9507-86bed7e96432"
-                ]
-            "subscription",
-                JObj [
-                    "plan", JStr "pro"
-                    "isCanceled", JBit false
-                    "renewsAt", JStr "2026-12-25T10:30:00Z"
-                ]
-            "tags",
-                JArr [
-                    JStr "beta"
-                    JStr "verified"
-                ]
-        ]
 
 module Expect =
 
-    let private settings =
-        let settings = VerifySettings()
-        settings.UseDirectory("Verify")
-        settings.DisableDiff()
-        settings
+    let private normalize (value:String) =
+        value.Split('\n')
+        |> Array.map _.TrimEnd()
+        |> String.concat "\n"
 
-    let string (actual:string) =
-        Verifier
-            .Verify(actual, settings)
-            .ToTask()
+    let private unindent (value:String) =
+        match normalize value with
+        | value when value.StartsWith('\n') ->
+            let lines = value.Split('\n') |> Array.tail
+            let lines =
+                if String.IsNullOrWhiteSpace(Array.last lines)
+                then lines[ .. lines.Length - 2 ]
+                else lines
+            let indent =
+                lines
+                |> Array.filter (String.IsNullOrWhiteSpace >> not)
+                |> Array.map (fun line -> line.Length - line.TrimStart(' ').Length)
+                |> Array.min
+            lines
+            |> Array.map (fun line -> line.Substring(Math.Min(indent, line.Length)))
+            |> String.concat "\n"
+        | _ -> value
 
-    let parserError result =
+    let private equalText message expected actual =
+        actual
+        |> normalize
+        |> Expect.equal message (unindent expected)
+
+    let stringEqual expected actual =
+        equalText "Expected strings to match." expected actual
+
+    let parserErrors expected result =
+        match result with
+        | Error (ParserError.Errors errors) ->
+            errors
+            |> List.map (fun e -> JsonPath.asString e.Path, e.Contexts, e.Type, e.Details, e.Value)
+            |> Expect.equal "Expected parser errors to match." expected
+        | Error (ParserError.Json exn) -> failwith $"Expected parser errors, but got invalid JSON: %s{exn.Message}"
+        | Ok _ -> failwith "Expected parser to fail."
+
+    let parserErrorMessage expected result =
         result
         |> Result.mapError ParserError.asString
-        |> Expect.wantError "Expected a parser error."
-        |> string
+        |> Expect.wantError "Expected parser to fail."
+        |> equalText "Expected parser error messages to match." expected
+
+    let invalidJson expected result =
+        match result with
+        | Error (ParserError.Json exn) ->
+            exn.Message
+            |> Expect.equal "Expected JSON error messages to match." expected
+        | Error (ParserError.Errors _ as error) -> failwith $"Expected invalid JSON, but got parser errors: %s{ParserError.asString error}"
+        | Ok _ -> failwith "Expected parser to fail."
 
 module JsonElement =
 
@@ -74,6 +81,9 @@ module MemoryStream =
         let bytes = Encoding.UTF8.GetBytes(string)
         new MemoryStream(bytes)
 
+    let ofBytes (bytes:byte array) =
+        new MemoryStream(bytes)
+
 module String =
 
     let ofBytes (bytes:byte array) =
@@ -81,10 +91,6 @@ module String =
 
     let asBytes (string:string) =
         Encoding.UTF8.GetBytes(string)
-
-module Bytes =
-
-    let latin1 = Encoding.Latin1.GetBytes("\"Tést\"")
 
 module Instant =
 
@@ -97,6 +103,9 @@ module ReadOnlyMemory =
         |> String.asBytes
         |> ReadOnlyMemory<byte>
 
+    let ofBytes (bytes:byte array) =
+        ReadOnlyMemory<byte>(bytes)
+
 module ReadOnlySequence =
 
     let ofString (json:string) =
@@ -104,16 +113,5 @@ module ReadOnlySequence =
         |> String.asBytes
         |> ReadOnlySequence<byte>
 
-module Task =
-
-    let map fn x =
-        task {
-            let! x = x
-            return fn x
-        }
-
-    let bind (fn:'a -> Task<'b>) x =
-        task {
-            let! x = x
-            return! fn x
-        }
+    let ofBytes (bytes:byte array) =
+        ReadOnlySequence<byte>(bytes)

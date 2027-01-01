@@ -26,7 +26,7 @@ module ParseTests =
             Expect.equal Msg.none expected actual
 
         [<Fact>]
-        let ``Should parse with value with custom parser when ExpectedKind is Any`` () =
+        let ``Should parse with custom parser when ExpectedKind is Any`` () =
             let expected = 1
             let actual =
                 Parse.custom (fun element ->
@@ -40,38 +40,44 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not the right kind`` () =
-            Parse.custom (fun element ->
-                match element.TryGetInt32() with
-                | true, x -> Ok x
-                | _ -> Error "Invalid value."
-            ) ExpectedKind.Number
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.custom (fun element ->
+                    match element.TryGetInt32() with
+                    | true, x -> Ok x
+                    | _ -> Error "Invalid value."
+                ) ExpectedKind.Number
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.custom (fun element ->
-                match element.TryGetInt32() with
-                | true, x -> Ok x
-                | _ -> Error "Invalid value."
-            ) ExpectedKind.Number
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Invalid value.", Some "1.1" ]
+            let actual =
+                Parse.custom (fun element ->
+                    match element.TryGetInt32() with
+                    | true, x -> Ok x
+                    | _ -> Error "Invalid value."
+                ) ExpectedKind.Number
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
-        let ``Should fail when a exception is thrown`` () =
-            Parse.custom (_.GetString() >> Ok) ExpectedKind.Number
-            |> Parser.parse "1"
-            |> Expect.parserError
+        let ``Should fail when an exception is thrown`` () =
+            let expected = [ "$", [], typeof<string>, "The requested operation requires an element of type 'String', but the target element has type 'Number'.", Some "1" ]
+            let actual =
+                Parse.custom (_.GetString() >> Ok) ExpectedKind.Number
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should not catch OutOfMemoryException`` () =
             let parser:Parser<int> = Parse.custom (fun _ -> raise (OutOfMemoryException())) ExpectedKind.Number
-            Expect.throwsT<OutOfMemoryException> $"Expected %s{nameof Parse.custom} to throw." (fun () ->
+            let actual () =
                 parser
                 |> Parser.parse "1"
                 |> ignore
-            )
+            Expect.throwsT<OutOfMemoryException> $"Expected %s{nameof Parse.custom} to throw." actual
 
     module Int =
 
@@ -86,15 +92,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.int
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Parse.int
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.int
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.int
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Int16 =
 
@@ -109,15 +119,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.int16
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int16>, "Expected an int16 number.", Some "1.1" ]
+            let actual =
+                Parse.int16
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.int16
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int16>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.int16
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Int64 =
 
@@ -132,15 +146,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.int64
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int64>, "Expected an int64 number.", Some "1.1" ]
+            let actual =
+                Parse.int64
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.int64
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int64>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.int64
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Int128 =
 
@@ -155,21 +173,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.int128
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Int128>, "Expected an int128 number.", Some "1.1" ]
+            let actual =
+                Parse.int128
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value has a fractional part`` () =
-            Parse.int128
-            |> Parser.parse "1.234"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Int128>, "Expected an int128 number.", Some "1.234" ]
+            let actual =
+                Parse.int128
+                |> Parser.parse "1.234"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.int128
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Int128>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.int128
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module UInt16 =
 
@@ -184,15 +208,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.uint16
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<uint16>, "Expected a uint16 number.", Some "1.1" ]
+            let actual =
+                Parse.uint16
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.uint16
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<uint16>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.uint16
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module UInt32 =
 
@@ -207,15 +235,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.uint32
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<uint32>, "Expected a uint number.", Some "1.1" ]
+            let actual =
+                Parse.uint32
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.uint32
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<uint32>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.uint32
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module UInt64 =
 
@@ -230,15 +262,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.uint64
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<uint64>, "Expected a uint64 number.", Some "1.1" ]
+            let actual =
+                Parse.uint64
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.uint64
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<uint64>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.uint64
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module UInt128 =
 
@@ -253,21 +289,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.uint128
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt128>, "Expected a uint128 number.", Some "1.1" ]
+            let actual =
+                Parse.uint128
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value has a fractional part`` () =
-            Parse.uint128
-            |> Parser.parse "1.234"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt128>, "Expected a uint128 number.", Some "1.234" ]
+            let actual =
+                Parse.uint128
+                |> Parser.parse "1.234"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.uint128
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt128>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.uint128
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Float =
 
@@ -282,15 +324,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when number is above the range`` () =
-            Parse.float
-            |> Parser.parse "1e400"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<float>, "Expected a float number.", Some "1e400" ]
+            let actual =
+                Parse.float
+                |> Parser.parse "1e400"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.float
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<float>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.float
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Float32 =
 
@@ -305,15 +351,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when number is above the range`` () =
-            Parse.float32
-            |> Parser.parse "1e40"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<float32>, "Expected a float32 number.", Some "1e40" ]
+            let actual =
+                Parse.float32
+                |> Parser.parse "1e40"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.float32
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<float32>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.float32
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Decimal =
 
@@ -328,15 +378,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.decimal
-            |> Parser.parse "1e999"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<decimal>, "Expected a decimal number.", Some "1e999" ]
+            let actual =
+                Parse.decimal
+                |> Parser.parse "1e999"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.decimal
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<decimal>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.decimal
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Byte =
 
@@ -351,15 +405,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.byte
-            |> Parser.parse "256"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<byte>, "Expected a byte number.", Some "256" ]
+            let actual =
+                Parse.byte
+                |> Parser.parse "256"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.byte
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<byte>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.byte
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module SByte =
 
@@ -374,15 +432,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.sbyte
-            |> Parser.parse "128"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<sbyte>, "Expected an sbyte number.", Some "128" ]
+            let actual =
+                Parse.sbyte
+                |> Parser.parse "128"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when value is not a number`` () =
-            Parse.sbyte
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<sbyte>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.sbyte
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Char =
 
@@ -397,15 +459,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.char
-            |> Parser.parse "\"ab\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<char>, "Expected a string length of 1.", Some "\"ab\"" ]
+            let actual =
+                Parse.char
+                |> Parser.parse "\"ab\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.char
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<char>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.char
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module String =
 
@@ -420,9 +486,11 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.string
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<string>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.string
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module StringNonEmpty =
 
@@ -437,21 +505,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when string is empty`` () =
-            Parse.stringNonEmpty
-            |> Parser.parse "\"\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<string>, "Expected a non-empty string.", Some "\"\"" ]
+            let actual =
+                Parse.stringNonEmpty
+                |> Parser.parse "\"\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string is whitespace`` () =
-            Parse.stringNonEmpty
-            |> Parser.parse "\"  \""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<string>, "Expected a non-empty string.", Some "\"  \"" ]
+            let actual =
+                Parse.stringNonEmpty
+                |> Parser.parse "\"  \""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.stringNonEmpty
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<string>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.stringNonEmpty
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module Regex =
 
@@ -468,22 +542,26 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when regex is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.regex} to throw." (fun () ->
+            let actual () =
                 Parse.regex null
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.regex} to throw." actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.regex regex
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<string>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.regex regex
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when regex does not match`` () =
-            Parse.regex regex
-            |> Parser.parse "\"abc\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<string>, "Expected the string to match '^[0-9]+$'.", Some "\"abc\"" ]
+            let actual =
+                Parse.regex regex
+                |> Parser.parse "\"abc\""
+            Expect.parserErrors expected actual
 
     module StringNumber =
 
@@ -551,39 +629,51 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.stringNumber<int>
-            |> Parser.parse "\"a\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected an int string.", Some "\"a\"" ]
+            let actual =
+                Parse.stringNumber<int>
+                |> Parser.parse "\"a\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when a bigint string has a fractional part`` () =
-            Parse.stringNumber<bigint>
-            |> Parser.parse "\"1.234\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<BigInteger>, "Expected a bigint string.", Some "\"1.234\"" ]
+            let actual =
+                Parse.stringNumber<bigint>
+                |> Parser.parse "\"1.234\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when a bigint string has an exponent`` () =
-            Parse.stringNumber<bigint>
-            |> Parser.parse "\"1e3\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<BigInteger>, "Expected a bigint string.", Some "\"1e3\"" ]
+            let actual =
+                Parse.stringNumber<bigint>
+                |> Parser.parse "\"1e3\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when an int string has a fractional part`` () =
-            Parse.stringNumber<int>
-            |> Parser.parse "\"1.234\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected an int string.", Some "\"1.234\"" ]
+            let actual =
+                Parse.stringNumber<int>
+                |> Parser.parse "\"1.234\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.stringNumber<int>
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.stringNumber<int>
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string has whitespace`` () =
-            Parse.stringNumber<int>
-            |> Parser.parse "\" 42 \""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected an int string.", Some "\" 42 \"" ]
+            let actual =
+                Parse.stringNumber<int>
+                |> Parser.parse "\" 42 \""
+            Expect.parserErrors expected actual
 
     module Base64String =
 
@@ -598,15 +688,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.base64String
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<string>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.base64String
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.base64String
-            |> Parser.parse "\"abc\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<string>, "Expected a base64 string.", Some "\"abc\"" ]
+            let actual =
+                Parse.base64String
+                |> Parser.parse "\"abc\""
+            Expect.parserErrors expected actual
 
     module Base64Bytes =
 
@@ -621,15 +715,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.base64Bytes
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<byte array>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.base64Bytes
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.base64Bytes
-            |> Parser.parse "\"abc\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<byte array>, "Expected a base64 string.", Some "\"abc\"" ]
+            let actual =
+                Parse.base64Bytes
+                |> Parser.parse "\"abc\""
+            Expect.parserErrors expected actual
 
     module BigInt =
 
@@ -644,15 +742,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.bigint
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<BigInteger>, "Expected a bigint number.", Some "1.1" ]
+            let actual =
+                Parse.bigint
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.bigint
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<BigInteger>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.bigint
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Half =
 
@@ -694,27 +796,35 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when number is above the range`` () =
-            Parse.half
-            |> Parser.parse "999999"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Half>, "Expected a Half number.", Some "999999" ]
+            let actual =
+                Parse.half
+                |> Parser.parse "999999"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when number is below the range`` () =
-            Parse.half
-            |> Parser.parse "-999999"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Half>, "Expected a Half number.", Some "-999999" ]
+            let actual =
+                Parse.half
+                |> Parser.parse "-999999"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when number is just above the maximum`` () =
-            Parse.half
-            |> Parser.parse "65536"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Half>, "Expected a Half number.", Some "65536" ]
+            let actual =
+                Parse.half
+                |> Parser.parse "65536"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.half
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Half>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.half
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Bool =
 
@@ -729,9 +839,20 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not a bool`` () =
-            Parse.bool
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<bool>, "Expected Bool, but got Number.", Some "1" ]
+            let actual =
+                Parse.bool
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse false as bool`` () =
+            let expected = false
+            let actual =
+                Parse.bool
+                |> Parser.parse "false"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.equal Msg.none expected actual
 
     module Guid =
 
@@ -746,15 +867,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.guid
-            |> Parser.parse "\"invalid\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Guid>, "Expected a Guid string.", Some "\"invalid\"" ]
+            let actual =
+                Parse.guid
+                |> Parser.parse "\"invalid\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.guid
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Guid>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.guid
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module GuidExact =
 
@@ -769,36 +894,40 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is incorrect`` () =
-            Parse.guidExact "N"
-            |> Parser.parse "\"1732f607-fc13-4ed3-a54e-7851343278a5\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Guid>, "Expected a Guid 'N' string.", Some "\"1732f607-fc13-4ed3-a54e-7851343278a5\"" ]
+            let actual =
+                Parse.guidExact "N"
+                |> Parser.parse "\"1732f607-fc13-4ed3-a54e-7851343278a5\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.guidExact} to throw." (fun () ->
+            let actual () =
                 Parse.guidExact null
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.guidExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is empty`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.guidExact} to throw." (fun () ->
+            let actual () =
                 Parse.guidExact String.Empty
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.guidExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is invalid`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.guidExact} to throw." (fun () ->
+            let actual () =
                 Parse.guidExact "Q"
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.guidExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.guidExact "N"
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Guid>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.guidExact "N"
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module Unit =
 
@@ -810,6 +939,14 @@ module ParseTests =
                 |> Parser.parse "null"
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
             Expect.equal Msg.none expected actual
+
+        [<Fact>]
+        let ``Should fail when element is not null`` () =
+            let expected = [ "$", [], typeof<unit>, "Expected Null, but got Number.", Some "1" ]
+            let actual =
+                Parse.unit
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module None =
 
@@ -828,7 +965,7 @@ module ParseTests =
             | A = 0
 
         [<Fact>]
-        let ``Should parse number as string enum`` () =
+        let ``Should parse string as enum`` () =
             let expected = StringEnum.A
             let actual =
                 Parse.enum
@@ -838,21 +975,36 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.enum<StringEnum>
-            |> Parser.parse "\"B\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<StringEnum>, "Expected a value of StringEnum.", Some "\"B\"" ]
+            let actual =
+                Parse.enum<StringEnum>
+                |> Parser.parse "\"B\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.enum<StringEnum>
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<StringEnum>, "Expected String, but got Bool.", Some "true" ]
+            let actual =
+                Parse.enum<StringEnum>
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when numeric string is not defined`` () =
-            Parse.enum<StringEnum>
-            |> Parser.parse "\"1\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<StringEnum>, "Expected a value of StringEnum.", Some "\"1\"" ]
+            let actual =
+                Parse.enum<StringEnum>
+                |> Parser.parse "\"1\""
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse string as enum ignoring case`` () =
+            let expected = StringEnum.A
+            let actual =
+                Parse.enum
+                |> Parser.parse "\"a\""
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.equal Msg.none expected actual
 
     module IntEnum =
 
@@ -881,21 +1033,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.intEnum<IntEnum>
-            |> Parser.parse "2"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<IntEnum>, "Expected a value of IntEnum.", Some "2" ]
+            let actual =
+                Parse.intEnum<IntEnum>
+                |> Parser.parse "2"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.intEnum<IntEnum>
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<IntEnum>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Parse.intEnum<IntEnum>
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.intEnum<IntEnum>
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<IntEnum>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.intEnum<IntEnum>
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse values that are not contiguous`` () =
@@ -908,15 +1066,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is between defined values`` () =
-            Parse.intEnum<SparseEnum>
-            |> Parser.parse "4"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<SparseEnum>, "Expected a value of SparseEnum.", Some "4" ]
+            let actual =
+                Parse.intEnum<SparseEnum>
+                |> Parser.parse "4"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when flags are combined`` () =
-            Parse.intEnum<FlagsIntEnum>
-            |> Parser.parse "3"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<FlagsIntEnum>, "Expected a value of FlagsIntEnum.", Some "3" ]
+            let actual =
+                Parse.intEnum<FlagsIntEnum>
+                |> Parser.parse "3"
+            Expect.parserErrors expected actual
 
     module Int16Enum =
 
@@ -934,21 +1096,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.int16Enum<Int16Enum>
-            |> Parser.parse "2"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Int16Enum>, "Expected a value of Int16Enum.", Some "2" ]
+            let actual =
+                Parse.int16Enum<Int16Enum>
+                |> Parser.parse "2"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.int16Enum<Int16Enum>
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Int16Enum>, "Expected an int16 number.", Some "1.1" ]
+            let actual =
+                Parse.int16Enum<Int16Enum>
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.int16Enum<Int16Enum>
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Int16Enum>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.int16Enum<Int16Enum>
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Int64Enum =
 
@@ -966,21 +1134,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.int64Enum<Int64Enum>
-            |> Parser.parse "2"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Int64Enum>, "Expected a value of Int64Enum.", Some "2" ]
+            let actual =
+                Parse.int64Enum<Int64Enum>
+                |> Parser.parse "2"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.int64Enum<Int64Enum>
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Int64Enum>, "Expected an int64 number.", Some "1.1" ]
+            let actual =
+                Parse.int64Enum<Int64Enum>
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.int64Enum<Int64Enum>
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Int64Enum>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.int64Enum<Int64Enum>
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module UInt16Enum =
 
@@ -998,21 +1172,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.uint16Enum<UInt16Enum>
-            |> Parser.parse "2"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt16Enum>, "Expected a value of UInt16Enum.", Some "2" ]
+            let actual =
+                Parse.uint16Enum<UInt16Enum>
+                |> Parser.parse "2"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.uint16Enum<UInt16Enum>
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt16Enum>, "Expected a uint16 number.", Some "1.1" ]
+            let actual =
+                Parse.uint16Enum<UInt16Enum>
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.uint16Enum<UInt16Enum>
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt16Enum>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.uint16Enum<UInt16Enum>
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module UInt32Enum =
 
@@ -1030,21 +1210,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.uint32Enum<UInt32Enum>
-            |> Parser.parse "2"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt32Enum>, "Expected a value of UInt32Enum.", Some "2" ]
+            let actual =
+                Parse.uint32Enum<UInt32Enum>
+                |> Parser.parse "2"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.uint32Enum<UInt32Enum>
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt32Enum>, "Expected a uint number.", Some "1.1" ]
+            let actual =
+                Parse.uint32Enum<UInt32Enum>
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.uint32Enum<UInt32Enum>
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt32Enum>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.uint32Enum<UInt32Enum>
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module UInt64Enum =
 
@@ -1072,21 +1258,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.uint64Enum<UInt64Enum>
-            |> Parser.parse "2"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt64Enum>, "Expected a value of UInt64Enum.", Some "2" ]
+            let actual =
+                Parse.uint64Enum<UInt64Enum>
+                |> Parser.parse "2"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.uint64Enum<UInt64Enum>
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt64Enum>, "Expected a uint64 number.", Some "1.1" ]
+            let actual =
+                Parse.uint64Enum<UInt64Enum>
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.uint64Enum<UInt64Enum>
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<UInt64Enum>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.uint64Enum<UInt64Enum>
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module ByteEnum =
 
@@ -1104,21 +1296,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.byteEnum<ByteEnum>
-            |> Parser.parse "2"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<ByteEnum>, "Expected a value of ByteEnum.", Some "2" ]
+            let actual =
+                Parse.byteEnum<ByteEnum>
+                |> Parser.parse "2"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.byteEnum<ByteEnum>
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<ByteEnum>, "Expected a byte number.", Some "1.1" ]
+            let actual =
+                Parse.byteEnum<ByteEnum>
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.byteEnum<ByteEnum>
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<ByteEnum>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.byteEnum<ByteEnum>
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module SByteEnum =
 
@@ -1136,21 +1334,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when value is invalid`` () =
-            Parse.sbyteEnum<SByteEnum>
-            |> Parser.parse "2"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<SByteEnum>, "Expected a value of SByteEnum.", Some "2" ]
+            let actual =
+                Parse.sbyteEnum<SByteEnum>
+                |> Parser.parse "2"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.sbyteEnum<SByteEnum>
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<SByteEnum>, "Expected an sbyte number.", Some "1.1" ]
+            let actual =
+                Parse.sbyteEnum<SByteEnum>
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.sbyteEnum<SByteEnum>
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<SByteEnum>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.sbyteEnum<SByteEnum>
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module TimeOnly =
 
@@ -1165,15 +1369,28 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.timeOnly
-            |> Parser.parse "\"17:2845\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<TimeOnly>, "Expected a TimeOnly string.", Some "\"17:2845\"" ]
+            let actual =
+                Parse.timeOnly
+                |> Parser.parse "\"17:2845\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.timeOnly
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<TimeOnly>, "Expected String, but got Bool.", Some "true" ]
+            let actual =
+                Parse.timeOnly
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse time string as TimeOnly`` () =
+            let expected = TimeOnly(17, 28, 45)
+            let actual =
+                Parse.timeOnly
+                |> Parser.parse "\"17:28:45\""
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.equal Msg.none expected actual
 
     module TimeOnlyExact =
 
@@ -1188,36 +1405,40 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is incorrect`` () =
-            Parse.timeOnlyExact "HH:mm:ss"
-            |> Parser.parse "\"172845\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<TimeOnly>, "Expected a TimeOnly 'HH:mm:ss' string.", Some "\"172845\"" ]
+            let actual =
+                Parse.timeOnlyExact "HH:mm:ss"
+                |> Parser.parse "\"172845\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.timeOnlyExact} to throw." (fun () ->
+            let actual () =
                 Parse.timeOnlyExact null
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.timeOnlyExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is empty`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeOnlyExact} to throw." (fun () ->
+            let actual () =
                 Parse.timeOnlyExact String.Empty
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeOnlyExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is invalid`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeOnlyExact} to throw." (fun () ->
+            let actual () =
                 Parse.timeOnlyExact "Q"
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeOnlyExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.timeOnlyExact "HHmmss"
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<TimeOnly>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.timeOnlyExact "HHmmss"
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module TimeSpan =
 
@@ -1232,15 +1453,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.timeOnly
-            |> Parser.parse "\"1:2345\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<TimeSpan>, "Expected a TimeSpan string.", Some "\"1:2345\"" ]
+            let actual =
+                Parse.timeSpan
+                |> Parser.parse "\"1:2345\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.timeSpan
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<TimeSpan>, "Expected String, but got Bool.", Some "true" ]
+            let actual =
+                Parse.timeSpan
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module TimeSpanExact =
 
@@ -1255,36 +1480,40 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is incorrect`` () =
-            Parse.timeSpanExact "hhmmss"
-            |> Parser.parse "\"01:23:45\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<TimeSpan>, "Expected a TimeSpan 'hhmmss' string.", Some "\"01:23:45\"" ]
+            let actual =
+                Parse.timeSpanExact "hhmmss"
+                |> Parser.parse "\"01:23:45\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.timeSpanExact} to throw." (fun () ->
+            let actual () =
                 Parse.timeSpanExact null
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.timeSpanExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is empty`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeSpanExact} to throw." (fun () ->
+            let actual () =
                 Parse.timeSpanExact String.Empty
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeSpanExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is invalid`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeSpanExact} to throw." (fun () ->
+            let actual () =
                 Parse.timeSpanExact "Q"
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.timeSpanExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.timeSpanExact @"hh\mm\ss"
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<TimeSpan>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.timeSpanExact @"hh\mm\ss"
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module DateOnly =
 
@@ -1299,15 +1528,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is invalid`` () =
-            Parse.dateOnly
-            |> Parser.parse "\"01/01/2001\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateOnly>, "Expected a DateOnly 'yyyy-MM-dd' string.", Some "\"01/01/2001\"" ]
+            let actual =
+                Parse.dateOnly
+                |> Parser.parse "\"01/01/2001\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.dateOnly
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateOnly>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.dateOnly
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module DateOnlyExact =
 
@@ -1322,377 +1555,437 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when format is incorrect`` () =
-            Parse.dateOnlyExact "yyyyMMdd"
-            |> Parser.parse "\"2025-05-13\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateOnly>, "Expected a DateOnly 'yyyyMMdd' string.", Some "\"2025-05-13\"" ]
+            let actual =
+                Parse.dateOnlyExact "yyyyMMdd"
+                |> Parser.parse "\"2025-05-13\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.dateOnlyExact} to throw." (fun () ->
+            let actual () =
                 Parse.dateOnlyExact null
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.dateOnlyExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is empty`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateOnlyExact} to throw." (fun () ->
+            let actual () =
                 Parse.dateOnlyExact String.Empty
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateOnlyExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is invalid`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateOnlyExact} to throw." (fun () ->
+            let actual () =
                 Parse.dateOnlyExact "Q"
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateOnlyExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.dateOnlyExact "yyyyMMdd"
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateOnly>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.dateOnlyExact "yyyyMMdd"
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module DateTime =
 
         [<Fact>]
         let ``Should parse string as DateTime`` () =
-            let expected = DateTime(2025, 5, 13, 17, 28, 45)
+            let expected = DateTime(2025, 5, 13, 17, 28, 45), DateTimeKind.Unspecified
             let actual =
                 Parse.dateTime
                 |> Parser.parse "\"2025-05-13T17:28:45\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
-            Expect.equal Msg.none DateTimeKind.Unspecified actual.Kind
+                |> fun x -> x, x.Kind
             Expect.equal Msg.none expected actual
 
         [<Fact>]
         let ``Should fail when string ends with Z`` () =
-            Parse.dateTime
-            |> Parser.parse "\"2025-05-13T17:28:45Z\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a local DateTime string.", Some "\"2025-05-13T17:28:45Z\"" ]
+            let actual =
+                Parse.dateTime
+                |> Parser.parse "\"2025-05-13T17:28:45Z\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string has a zero offset`` () =
-            Parse.dateTime
-            |> Parser.parse "\"2025-05-13T17:28:45+00:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a local DateTime string.", Some "\"2025-05-13T17:28:45+00:00\"" ]
+            let actual =
+                Parse.dateTime
+                |> Parser.parse "\"2025-05-13T17:28:45+00:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string has a positive offset`` () =
-            Parse.dateTime
-            |> Parser.parse "\"2025-05-13T17:28:45+02:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a local DateTime string.", Some "\"2025-05-13T17:28:45+02:00\"" ]
+            let actual =
+                Parse.dateTime
+                |> Parser.parse "\"2025-05-13T17:28:45+02:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string has a negative offset`` () =
-            Parse.dateTime
-            |> Parser.parse "\"2025-05-13T17:28:45-05:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a local DateTime string.", Some "\"2025-05-13T17:28:45-05:00\"" ]
+            let actual =
+                Parse.dateTime
+                |> Parser.parse "\"2025-05-13T17:28:45-05:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.dateTime
-            |> Parser.parse "\"2025-05-13T172845\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a local DateTime string.", Some "\"2025-05-13T172845\"" ]
+            let actual =
+                Parse.dateTime
+                |> Parser.parse "\"2025-05-13T172845\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.dateTime
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.dateTime
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module DateTimeUtc =
 
         [<Fact>]
         let ``Should parse string ending in Z as DateTime UTC`` () =
-            let expected = DateTime(2025, 5, 25, 10, 0, 0, DateTimeKind.Utc)
+            let expected = DateTime(2025, 5, 25, 10, 0, 0, DateTimeKind.Utc), DateTimeKind.Utc
             let actual =
                 Parse.dateTimeUtc
                 |> Parser.parse "\"2025-05-25T10:00:00Z\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Kind
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none DateTimeKind.Utc actual.Kind
 
         [<Fact>]
         let ``Should parse string with a zero offset as DateTime UTC`` () =
-            let expected = DateTime(2025, 5, 25, 10, 0, 0, DateTimeKind.Utc)
+            let expected = DateTime(2025, 5, 25, 10, 0, 0, DateTimeKind.Utc), DateTimeKind.Utc
             let actual =
                 Parse.dateTimeUtc
                 |> Parser.parse "\"2025-05-25T10:00:00+00:00\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Kind
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none DateTimeKind.Utc actual.Kind
 
         [<Fact>]
         let ``Should fail when string has a positive offset`` () =
-            Parse.dateTimeUtc
-            |> Parser.parse "\"2025-05-25T12:00:00+02:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a UTC DateTime string.", Some "\"2025-05-25T12:00:00+02:00\"" ]
+            let actual =
+                Parse.dateTimeUtc
+                |> Parser.parse "\"2025-05-25T12:00:00+02:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string has a negative offset`` () =
-            Parse.dateTimeUtc
-            |> Parser.parse "\"2025-05-25T05:00:00-05:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a UTC DateTime string.", Some "\"2025-05-25T05:00:00-05:00\"" ]
+            let actual =
+                Parse.dateTimeUtc
+                |> Parser.parse "\"2025-05-25T05:00:00-05:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string has no offset`` () =
-            Parse.dateTimeUtc
-            |> Parser.parse "\"2025-05-25T10:00:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a UTC DateTime string.", Some "\"2025-05-25T10:00:00\"" ]
+            let actual =
+                Parse.dateTimeUtc
+                |> Parser.parse "\"2025-05-25T10:00:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.dateTimeUtc
-            |> Parser.parse "\"2025-05-25100000\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a UTC DateTime string.", Some "\"2025-05-25100000\"" ]
+            let actual =
+                Parse.dateTimeUtc
+                |> Parser.parse "\"2025-05-25100000\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.dateTimeUtc
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.dateTimeUtc
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module DateTimeExact =
 
         [<Fact>]
         let ``Should parse string as DateTime`` () =
-            let expected = DateTime(2025, 5, 13, 17, 28, 45)
+            let expected = DateTime(2025, 5, 13, 17, 28, 45), DateTimeKind.Unspecified
             let actual =
                 Parse.dateTimeExact "yyyy-MM-dd HH:mm:ss"
                 |> Parser.parse "\"2025-05-13 17:28:45\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Kind
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none DateTimeKind.Unspecified actual.Kind
 
         [<Fact>]
         let ``Should parse string without offset when format allows an offset`` () =
-            let expected = DateTime(2025, 5, 13, 17, 28, 45)
+            let expected = DateTime(2025, 5, 13, 17, 28, 45), DateTimeKind.Unspecified
             let actual =
                 Parse.dateTimeExact "yyyy-MM-ddTHH:mm:ssK"
                 |> Parser.parse "\"2025-05-13T17:28:45\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Kind
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none DateTimeKind.Unspecified actual.Kind
 
         [<Fact>]
         let ``Should fail when string ends with Z`` () =
-            Parse.dateTimeExact "yyyy-MM-ddTHH:mm:ssK"
-            |> Parser.parse "\"2025-05-13T17:28:45Z\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a local DateTime 'yyyy-MM-ddTHH:mm:ssK' string.", Some "\"2025-05-13T17:28:45Z\"" ]
+            let actual =
+                Parse.dateTimeExact "yyyy-MM-ddTHH:mm:ssK"
+                |> Parser.parse "\"2025-05-13T17:28:45Z\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string has an offset`` () =
-            Parse.dateTimeExact "yyyy-MM-ddTHH:mm:ssK"
-            |> Parser.parse "\"2025-05-13T17:28:45+02:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a local DateTime 'yyyy-MM-ddTHH:mm:ssK' string.", Some "\"2025-05-13T17:28:45+02:00\"" ]
+            let actual =
+                Parse.dateTimeExact "yyyy-MM-ddTHH:mm:ssK"
+                |> Parser.parse "\"2025-05-13T17:28:45+02:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format requires an offset`` () =
-            Parse.dateTimeExact "yyyy-MM-dd HH:mm:ss zzz"
-            |> Parser.parse "\"2025-05-13 17:28:45 +02:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a local DateTime 'yyyy-MM-dd HH:mm:ss zzz' string.", Some "\"2025-05-13 17:28:45 +02:00\"" ]
+            let actual =
+                Parse.dateTimeExact "yyyy-MM-dd HH:mm:ss zzz"
+                |> Parser.parse "\"2025-05-13 17:28:45 +02:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format is incorrect`` () =
-            Parse.dateTimeExact "yyyy-MM-dd HH:mm:ss"
-            |> Parser.parse "\"2025-05-13T17:28:45\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected a local DateTime 'yyyy-MM-dd HH:mm:ss' string.", Some "\"2025-05-13T17:28:45\"" ]
+            let actual =
+                Parse.dateTimeExact "yyyy-MM-dd HH:mm:ss"
+                |> Parser.parse "\"2025-05-13T17:28:45\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.dateTimeExact} to throw." (fun () ->
+            let actual () =
                 Parse.dateTimeExact null
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.dateTimeExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is empty`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeExact} to throw." (fun () ->
+            let actual () =
                 Parse.dateTimeExact String.Empty
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is invalid`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeExact} to throw." (fun () ->
+            let actual () =
                 Parse.dateTimeExact "Q"
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.dateTimeExact "yyyy-MM-dd HH:mm:ss"
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTime>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.dateTimeExact "yyyy-MM-dd HH:mm:ss"
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module DateTimeOffset =
 
         [<Fact>]
         let ``Should parse string with a positive offset as DateTimeOffset`` () =
-            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.FromHours 2.0)
+            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.FromHours 2.0), TimeSpan.FromHours 2.0
             let actual =
                 Parse.dateTimeOffset
                 |> Parser.parse "\"2025-05-13T17:28:45+02:00\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Offset
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none expected.Offset actual.Offset
 
         [<Fact>]
         let ``Should parse string with a negative offset as DateTimeOffset`` () =
-            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.FromHours -5.0)
+            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.FromHours -5.0), TimeSpan.FromHours -5.0
             let actual =
                 Parse.dateTimeOffset
                 |> Parser.parse "\"2025-05-13T17:28:45-05:00\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Offset
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none expected.Offset actual.Offset
 
         [<Fact>]
         let ``Should parse string ending in Z as DateTimeOffset`` () =
-            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.Zero)
+            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.Zero), TimeSpan.Zero
             let actual =
                 Parse.dateTimeOffset
                 |> Parser.parse "\"2025-05-13T17:28:45Z\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Offset
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none expected.Offset actual.Offset
 
         [<Fact>]
         let ``Should fail when string has no offset`` () =
-            Parse.dateTimeOffset
-            |> Parser.parse "\"2025-05-13T17:28:45\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected a DateTimeOffset string.", Some "\"2025-05-13T17:28:45\"" ]
+            let actual =
+                Parse.dateTimeOffset
+                |> Parser.parse "\"2025-05-13T17:28:45\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.dateTimeOffset
-            |> Parser.parse "\"2025-05-13T172845\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected a DateTimeOffset string.", Some "\"2025-05-13T172845\"" ]
+            let actual =
+                Parse.dateTimeOffset
+                |> Parser.parse "\"2025-05-13T172845\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.dateTimeOffset
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.dateTimeOffset
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module DateTimeOffsetUtc =
 
         [<Fact>]
         let ``Should parse string ending in Z as DateTimeOffset UTC`` () =
-            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.Zero)
+            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.Zero), TimeSpan.Zero
             let actual =
                 Parse.dateTimeOffsetUtc
                 |> Parser.parse "\"2025-05-13T17:28:45Z\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Offset
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none TimeSpan.Zero actual.Offset
 
         [<Fact>]
         let ``Should parse string with a zero offset as DateTimeOffset UTC`` () =
-            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.Zero)
+            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.Zero), TimeSpan.Zero
             let actual =
                 Parse.dateTimeOffsetUtc
                 |> Parser.parse "\"2025-05-13T17:28:45+00:00\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Offset
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none TimeSpan.Zero actual.Offset
 
         [<Fact>]
         let ``Should fail when string has a positive offset`` () =
-            Parse.dateTimeOffsetUtc
-            |> Parser.parse "\"2025-05-13T17:28:45+02:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected a UTC DateTimeOffset string.", Some "\"2025-05-13T17:28:45+02:00\"" ]
+            let actual =
+                Parse.dateTimeOffsetUtc
+                |> Parser.parse "\"2025-05-13T17:28:45+02:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string has a negative offset`` () =
-            Parse.dateTimeOffsetUtc
-            |> Parser.parse "\"2025-05-13T17:28:45-05:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected a UTC DateTimeOffset string.", Some "\"2025-05-13T17:28:45-05:00\"" ]
+            let actual =
+                Parse.dateTimeOffsetUtc
+                |> Parser.parse "\"2025-05-13T17:28:45-05:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when string has no offset`` () =
-            Parse.dateTimeOffsetUtc
-            |> Parser.parse "\"2025-05-13T17:28:45\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected a UTC DateTimeOffset string.", Some "\"2025-05-13T17:28:45\"" ]
+            let actual =
+                Parse.dateTimeOffsetUtc
+                |> Parser.parse "\"2025-05-13T17:28:45\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.dateTimeOffsetUtc
-            |> Parser.parse "\"2025-05-13T172845\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected a UTC DateTimeOffset string.", Some "\"2025-05-13T172845\"" ]
+            let actual =
+                Parse.dateTimeOffsetUtc
+                |> Parser.parse "\"2025-05-13T172845\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.dateTimeOffsetUtc
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.dateTimeOffsetUtc
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module DateTimeOffsetExact =
 
         [<Fact>]
         let ``Should parse string as DateTimeOffset`` () =
-            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.FromHours 2.0)
+            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.FromHours 2.0), TimeSpan.FromHours 2.0
             let actual =
                 Parse.dateTimeOffsetExact "yyyy-MM-dd HH:mm:ss zzz"
                 |> Parser.parse "\"2025-05-13 17:28:45 +02:00\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Offset
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none expected.Offset actual.Offset
 
         [<Fact>]
         let ``Should parse string ending in Z as DateTimeOffset`` () =
-            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.Zero)
+            let expected = DateTimeOffset(2025, 5, 13, 17, 28, 45, TimeSpan.Zero), TimeSpan.Zero
             let actual =
                 Parse.dateTimeOffsetExact "yyyy-MM-ddTHH:mm:ssK"
                 |> Parser.parse "\"2025-05-13T17:28:45Z\""
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+                |> fun x -> x, x.Offset
             Expect.equal Msg.none expected actual
-            Expect.equal Msg.none expected.Offset actual.Offset
 
         [<Fact>]
         let ``Should fail when string has no offset`` () =
-            Parse.dateTimeOffsetExact "yyyy-MM-ddTHH:mm:ssK"
-            |> Parser.parse "\"2025-05-13T17:28:45\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected a DateTimeOffset 'yyyy-MM-ddTHH:mm:ssK' string.", Some "\"2025-05-13T17:28:45\"" ]
+            let actual =
+                Parse.dateTimeOffsetExact "yyyy-MM-ddTHH:mm:ssK"
+                |> Parser.parse "\"2025-05-13T17:28:45\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format has no offset`` () =
-            Parse.dateTimeOffsetExact "yyyy-MM-dd HH:mm:ss"
-            |> Parser.parse "\"2025-05-13 17:28:45\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected a DateTimeOffset 'yyyy-MM-dd HH:mm:ss' string.", Some "\"2025-05-13 17:28:45\"" ]
+            let actual =
+                Parse.dateTimeOffsetExact "yyyy-MM-dd HH:mm:ss"
+                |> Parser.parse "\"2025-05-13 17:28:45\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format is incorrect`` () =
-            Parse.dateTimeOffsetExact "yyyy-MM-dd HH:mm:ss zzz"
-            |> Parser.parse "\"2025-05-13T17:28:45+02:00\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected a DateTimeOffset 'yyyy-MM-dd HH:mm:ss zzz' string.", Some "\"2025-05-13T17:28:45+02:00\"" ]
+            let actual =
+                Parse.dateTimeOffsetExact "yyyy-MM-dd HH:mm:ss zzz"
+                |> Parser.parse "\"2025-05-13T17:28:45+02:00\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when format is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.dateTimeOffsetExact} to throw." (fun () ->
+            let actual () =
                 Parse.dateTimeOffsetExact null
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.dateTimeOffsetExact} to throw." actual
         [<Fact>]
         let ``Should fail when format is empty`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeOffsetExact} to throw." (fun () ->
+            let actual () =
                 Parse.dateTimeOffsetExact String.Empty
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeOffsetExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when format is invalid`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeOffsetExact} to throw." (fun () ->
+            let actual () =
                 Parse.dateTimeOffsetExact "Q"
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.dateTimeOffsetExact} to throw." actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.dateTimeOffsetExact "yyyy-MM-dd HH:mm:ss zzz"
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.dateTimeOffsetExact "yyyy-MM-dd HH:mm:ss zzz"
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module UnixSeconds =
 
@@ -1707,21 +2000,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.unixSeconds
-            |> Parser.parse "100.5"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected an int64 number.", Some "100.5" ]
+            let actual =
+                Parse.unixSeconds
+                |> Parser.parse "100.5"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when timestamp is out of range`` () =
-            Parse.unixSeconds
-            |> Parser.parse "99999999999999"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Unix timestamp was out of range.", Some "99999999999999" ]
+            let actual =
+                Parse.unixSeconds
+                |> Parser.parse "99999999999999"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.unixSeconds
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.unixSeconds
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module UnixMilliseconds =
 
@@ -1736,21 +2035,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.unixMilliseconds
-            |> Parser.parse "100.5"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected an int64 number.", Some "100.5" ]
+            let actual =
+                Parse.unixMilliseconds
+                |> Parser.parse "100.5"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when timestamp is out of range`` () =
-            Parse.unixMilliseconds
-            |> Parser.parse "99999999999999999"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Unix timestamp was out of range.", Some "99999999999999999" ]
+            let actual =
+                Parse.unixMilliseconds
+                |> Parser.parse "99999999999999999"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a number`` () =
-            Parse.unixMilliseconds
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<DateTimeOffset>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.unixMilliseconds
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Uri =
 
@@ -1765,20 +2070,24 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.uri UriKind.Absolute
-            |> Parser.parse "\"123\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Uri>, "Expected a Uri 'Absolute' string.", Some "\"123\"" ]
+            let actual =
+                Parse.uri UriKind.Absolute
+                |> Parser.parse "\"123\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.uri UriKind.Absolute
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Uri>, "Expected String, but got Bool.", Some "true" ]
+            let actual =
+                Parse.uri UriKind.Absolute
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Version =
 
         [<Fact>]
-        let ``Should parse string as Uri`` () =
+        let ``Should parse string as Version`` () =
             let expected = Version(1, 2)
             let actual =
                 Parse.version
@@ -1788,15 +2097,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.version
-            |> Parser.parse "\"1\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Version>, "Expected a Version string.", Some "\"1\"" ]
+            let actual =
+                Parse.version
+                |> Parser.parse "\"1\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.version
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Version>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.version
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module IpAddress =
 
@@ -1811,15 +2124,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.ipAddress
-            |> Parser.parse "\"true\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<IPAddress>, "Expected an IPAddress string.", Some "\"true\"" ]
+            let actual =
+                Parse.ipAddress
+                |> Parser.parse "\"true\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.ipAddress
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<IPAddress>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.ipAddress
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module MailAddress =
 
@@ -1834,15 +2151,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.mailAddress
-            |> Parser.parse "\"test\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<MailAddress>, "Expected a MailAddress string.", Some "\"test\"" ]
+            let actual =
+                Parse.mailAddress
+                |> Parser.parse "\"test\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.mailAddress
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<MailAddress>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.mailAddress
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module RegionInfo =
 
@@ -1857,20 +2178,24 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.regionInfo
-            |> Parser.parse "\"abc\""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<RegionInfo>, "The region name abc should not correspond to neutral culture; a specific culture name is required. (Parameter 'name')", Some "\"abc\"" ]
+            let actual =
+                Parse.regionInfo
+                |> Parser.parse "\"abc\""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not a string`` () =
-            Parse.regionInfo
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<RegionInfo>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.regionInfo
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
     module Choose =
 
         [<Fact>]
-        let ``Should parse array as value array`` () =
+        let ``Should skip elements that fail to parse`` () =
             let expected = seq [ 1; 2; 3; ]
             let actual: _ array =
                 Parse.choose Parse.int
@@ -1880,9 +2205,20 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.choose Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int array>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.choose Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse an empty array`` () =
+            let expected: int array = [||]
+            let actual =
+                Parse.choose Parse.int
+                |> Parser.parse "[]"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.sequenceEqual Msg.none expected actual
 
     module List =
 
@@ -1897,15 +2233,40 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.list Parse.int
-            |> Parser.parse """[ "1", "2", "3" ]"""
-            |> Expect.parserError
+            let expected = [
+                "$[0]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+                "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"2\""
+                "$[2]", [], typeof<int>, "Expected Number, but got String.", Some "\"3\""
+            ]
+            let actual =
+                Parse.list Parse.int
+                |> Parser.parse """[ "1", "2", "3" ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.list Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int list>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.list Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse an empty array`` () =
+            let expected: int list = []
+            let actual =
+                Parse.list Parse.int
+                |> Parser.parse "[]"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.sequenceEqual Msg.none expected actual
+
+        [<Fact>]
+        let ``Should only report the elements that fail to parse`` () =
+            let expected = [ "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"2\"" ]
+            let actual =
+                Parse.list Parse.int
+                |> Parser.parse """[ 1, "2", 3 ]"""
+            Expect.parserErrors expected actual
 
     module Array =
 
@@ -1920,15 +2281,40 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.array Parse.int
-            |> Parser.parse """[ "1", "2", "3" ]"""
-            |> Expect.parserError
+            let expected = [
+                "$[0]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+                "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"2\""
+                "$[2]", [], typeof<int>, "Expected Number, but got String.", Some "\"3\""
+            ]
+            let actual =
+                Parse.array Parse.int
+                |> Parser.parse """[ "1", "2", "3" ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.array Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int array>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.array Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse an empty array`` () =
+            let expected: int array = [||]
+            let actual =
+                Parse.array Parse.int
+                |> Parser.parse "[]"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.sequenceEqual Msg.none expected actual
+
+        [<Fact>]
+        let ``Should only report the elements that fail to parse`` () =
+            let expected = [ "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"2\"" ]
+            let actual =
+                Parse.array Parse.int
+                |> Parser.parse """[ 1, "2", 3 ]"""
+            Expect.parserErrors expected actual
 
     module Set =
 
@@ -1943,15 +2329,40 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.set Parse.int
-            |> Parser.parse """[ "1", "2", "3" ]"""
-            |> Expect.parserError
+            let expected = [
+                "$[0]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+                "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"2\""
+                "$[2]", [], typeof<int>, "Expected Number, but got String.", Some "\"3\""
+            ]
+            let actual =
+                Parse.set Parse.int
+                |> Parser.parse """[ "1", "2", "3" ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.set Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Set<int>>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.set Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse an empty array`` () =
+            let expected: Set<int> = Set.empty
+            let actual =
+                Parse.set Parse.int
+                |> Parser.parse "[]"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.sequenceEqual Msg.none expected actual
+
+        [<Fact>]
+        let ``Should only report the elements that fail to parse`` () =
+            let expected = [ "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"2\"" ]
+            let actual =
+                Parse.set Parse.int
+                |> Parser.parse """[ 1, "2", 3 ]"""
+            Expect.parserErrors expected actual
 
     module HashSet =
 
@@ -1966,15 +2377,40 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.hashSet Parse.int
-            |> Parser.parse """[ "1", "2", "3" ]"""
-            |> Expect.parserError
+            let expected = [
+                "$[0]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+                "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"2\""
+                "$[2]", [], typeof<int>, "Expected Number, but got String.", Some "\"3\""
+            ]
+            let actual =
+                Parse.hashSet Parse.int
+                |> Parser.parse """[ "1", "2", "3" ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.hashSet Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<HashSet<int>>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.hashSet Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse an empty array`` () =
+            let expected: HashSet<int> = HashSet<int>()
+            let actual =
+                Parse.hashSet Parse.int
+                |> Parser.parse "[]"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.sequenceEqual Msg.none expected actual
+
+        [<Fact>]
+        let ``Should only report the elements that fail to parse`` () =
+            let expected = [ "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"2\"" ]
+            let actual =
+                Parse.hashSet Parse.int
+                |> Parser.parse """[ 1, "2", 3 ]"""
+            Expect.parserErrors expected actual
 
     module Index =
 
@@ -1989,28 +2425,34 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when index is out of range`` () =
-            Parse.index 3 Parse.int
-            |> Parser.parse "[ 1, 2, 3 ]"
-            |> Expect.parserError
+            let expected = [ "$[3]", [], typeof<int>, "Index was out of range.", None ]
+            let actual =
+                Parse.index 3 Parse.int
+                |> Parser.parse "[ 1, 2, 3 ]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when index is negative`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.index} to throw." (fun () ->
+            let actual () =
                 Parse.index -1 Parse.int
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.index} to throw." actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.index 1 Parse.int
-            |> Parser.parse """[ 1, "2", 3 ]"""
-            |> Expect.parserError
+            let expected = [ "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"2\"" ]
+            let actual =
+                Parse.index 1 Parse.int
+                |> Parser.parse """[ 1, "2", 3 ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.index 1 Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.index 1 Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
 
     module First =
 
@@ -2025,21 +2467,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when array is empty`` () =
-            Parse.first Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$[0]", [], typeof<int>, "Index was out of range.", None ]
+            let actual =
+                Parse.first Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.first Parse.int
-            |> Parser.parse """[ "1", 2, 3 ]"""
-            |> Expect.parserError
+            let expected = [ "$[0]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Parse.first Parse.int
+                |> Parser.parse """[ "1", 2, 3 ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.first Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.first Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
 
     module Last =
 
@@ -2054,21 +2502,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when array is empty`` () =
-            Parse.last Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$[0]", [], typeof<int>, "Index was out of range.", None ]
+            let actual =
+                Parse.last Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.last Parse.int
-            |> Parser.parse """[ 1, 2, "3" ]"""
-            |> Expect.parserError
+            let expected = [ "$[2]", [], typeof<int>, "Expected Number, but got String.", Some "\"3\"" ]
+            let actual =
+                Parse.last Parse.int
+                |> Parser.parse """[ 1, 2, "3" ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.last Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.last Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
 
     module Map =
 
@@ -2083,9 +2537,11 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Parse.map Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<Map<string, int>>, "Expected Object, but got Array.", None ]
+            let actual =
+                Parse.map Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse duplicate keys`` () =
@@ -2098,9 +2554,23 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.map Parse.int
-            |> Parser.parse """{ "key1": "1", "key2": "2", "key3": 3 }"""
-            |> Expect.parserError
+            let expected = [
+                "$.key1", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+                "$.key2", [], typeof<int>, "Expected Number, but got String.", Some "\"2\""
+            ]
+            let actual =
+                Parse.map Parse.int
+                |> Parser.parse """{ "key1": "1", "key2": "2", "key3": 3 }"""
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse an empty object`` () =
+            let expected: Map<string, int> = Map.empty
+            let actual =
+                Parse.map Parse.int
+                |> Parser.parse "{}"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.sequenceEqual Msg.none expected actual
 
     module Dict =
 
@@ -2115,9 +2585,11 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Parse.dict Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<IDictionary<string, int>>, "Expected Object, but got Array.", None ]
+            let actual =
+                Parse.dict Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse duplicate keys`` () =
@@ -2130,9 +2602,23 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.dict Parse.int
-            |> Parser.parse """{ "key1": "1", "key2": "2", "key3": 3 }"""
-            |> Expect.parserError
+            let expected = [
+                "$.key1", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+                "$.key2", [], typeof<int>, "Expected Number, but got String.", Some "\"2\""
+            ]
+            let actual =
+                Parse.dict Parse.int
+                |> Parser.parse """{ "key1": "1", "key2": "2", "key3": 3 }"""
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse an empty object`` () =
+            let expected = Seq.empty<KeyValuePair<string, int>>
+            let actual =
+                Parse.dict Parse.int
+                |> Parser.parse "{}"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.sequenceEqual Msg.none expected actual
 
     module KeyValuePairs =
 
@@ -2147,9 +2633,11 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Parse.keyValuePairs Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<KeyValuePair<string, int> array>, "Expected Object, but got Array.", None ]
+            let actual =
+                Parse.keyValuePairs Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse duplicate keys`` () =
@@ -2162,9 +2650,23 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.keyValuePairs Parse.int
-            |> Parser.parse """{ "key1": "1", "key2": "2", "key3": 3 }"""
-            |> Expect.parserError
+            let expected = [
+                "$.key1", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+                "$.key2", [], typeof<int>, "Expected Number, but got String.", Some "\"2\""
+            ]
+            let actual =
+                Parse.keyValuePairs Parse.int
+                |> Parser.parse """{ "key1": "1", "key2": "2", "key3": 3 }"""
+            Expect.parserErrors expected actual
+
+        [<Fact>]
+        let ``Should parse an empty object`` () =
+            let expected: KeyValuePair<string, int> array = [||]
+            let actual =
+                Parse.keyValuePairs Parse.int
+                |> Parser.parse "{}"
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.sequenceEqual Msg.none expected actual
 
     module Tuples =
 
@@ -2179,9 +2681,11 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Parse.tuples Parse.int
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<(string * int) array>, "Expected Object, but got Array.", None ]
+            let actual =
+                Parse.tuples Parse.int
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse duplicate keys`` () =
@@ -2194,9 +2698,14 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.tuples Parse.int
-            |> Parser.parse """{ "key1": "1", "key2": "2", "key3": 3 }"""
-            |> Expect.parserError
+            let expected = [
+                "$.key1", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+                "$.key2", [], typeof<int>, "Expected Number, but got String.", Some "\"2\""
+            ]
+            let actual =
+                Parse.tuples Parse.int
+                |> Parser.parse """{ "key1": "1", "key2": "2", "key3": 3 }"""
+            Expect.parserErrors expected actual
 
     module Keys =
 
@@ -2211,9 +2720,11 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Parse.keys
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<string array>, "Expected Object, but got Array.", None ]
+            let actual =
+                Parse.keys
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should parse duplicate keys`` () =
@@ -2221,6 +2732,15 @@ module ParseTests =
             let actual =
                 Parse.keys
                 |> Parser.parse """{ "key1": 5, "key1": 1, "key2": 2, "key3": 3 }"""
+                |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
+            Expect.sequenceEqual Msg.none expected actual
+
+        [<Fact>]
+        let ``Should parse an empty object`` () =
+            let expected: string array = [||]
+            let actual: _ array =
+                Parse.keys
+                |> Parser.parse "{}"
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
             Expect.sequenceEqual Msg.none expected actual
 
@@ -2237,21 +2757,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.tuple2 Parse.int Parse.int
-            |> Parser.parse """[ "1", 1, 1 ]"""
-            |> Expect.parserError
+            let expected = [ "$[0]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Parse.tuple2 Parse.int Parse.int
+                |> Parser.parse """[ "1", 1 ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when length is invalid`` () =
-            Parse.tuple2 Parse.int Parse.int
-            |> Parser.parse "[ 1 ]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<(int * int)>, "Expected a tuple of 2, but got 1.", None ]
+            let actual =
+                Parse.tuple2 Parse.int Parse.int
+                |> Parser.parse "[ 1 ]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.tuple2 Parse.int Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<(int * int)>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.tuple2 Parse.int Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
 
     module Tuple3 =
 
@@ -2266,21 +2792,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.tuple3 Parse.int Parse.int Parse.int
-            |> Parser.parse """[ "1", 1, 1, 1 ]"""
-            |> Expect.parserError
+            let expected = [ "$[0]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Parse.tuple3 Parse.int Parse.int Parse.int
+                |> Parser.parse """[ "1", 1, 1 ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when length is invalid`` () =
-            Parse.tuple3 Parse.int Parse.int Parse.int
-            |> Parser.parse "[ 1, 1 ]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<(int * int * int)>, "Expected a tuple of 3, but got 2.", None ]
+            let actual =
+                Parse.tuple3 Parse.int Parse.int Parse.int
+                |> Parser.parse "[ 1, 1 ]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.tuple3 Parse.int Parse.int Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<(int * int * int)>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.tuple3 Parse.int Parse.int Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
 
     module Tuple4 =
 
@@ -2295,21 +2827,27 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.tuple4 Parse.int Parse.int Parse.int Parse.int
-            |> Parser.parse """[ "1", 1, 1, 1 ]"""
-            |> Expect.parserError
+            let expected = [ "$[0]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Parse.tuple4 Parse.int Parse.int Parse.int Parse.int
+                |> Parser.parse """[ "1", 1, 1, 1 ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when length is invalid`` () =
-            Parse.tuple4 Parse.int Parse.int Parse.int Parse.int
-            |> Parser.parse "[ 1, 1, 1 ]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<(int * int * int * int)>, "Expected a tuple of 4, but got 3.", None ]
+            let actual =
+                Parse.tuple4 Parse.int Parse.int Parse.int Parse.int
+                |> Parser.parse "[ 1, 1, 1 ]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.tuple4 Parse.int Parse.int Parse.int Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<(int * int * int * int)>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.tuple4 Parse.int Parse.int Parse.int Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
 
     module Tuple5 =
 
@@ -2324,21 +2862,30 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.tuple5 Parse.int Parse.int Parse.int Parse.int Parse.int
-            |> Parser.parse """[ "1", "1", 1, 1, 1 ]"""
-            |> Expect.parserError
+            let expected = [
+                "$[0]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+                "$[1]", [], typeof<int>, "Expected Number, but got String.", Some "\"1\""
+            ]
+            let actual =
+                Parse.tuple5 Parse.int Parse.int Parse.int Parse.int Parse.int
+                |> Parser.parse """[ "1", "1", 1, 1, 1 ]"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when length is invalid`` () =
-            Parse.tuple5 Parse.int Parse.int Parse.int Parse.int Parse.int
-            |> Parser.parse "[ 1, 1, 1, 1 ]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<(int * int * int * int * int)>, "Expected a tuple of 5, but got 4.", None ]
+            let actual =
+                Parse.tuple5 Parse.int Parse.int Parse.int Parse.int Parse.int
+                |> Parser.parse "[ 1, 1, 1, 1 ]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.tuple5 Parse.int Parse.int Parse.int Parse.int Parse.int
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<(int * int * int * int * int)>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.tuple5 Parse.int Parse.int Parse.int Parse.int Parse.int
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
 
     module OneOf =
 
@@ -2372,80 +2919,96 @@ module ParseTests =
 
                     return a, b
                 }
-            Parse.oneOf "disc" [ "a", a ]
-            |> Parser.parse """{ "disc": "a", "prop2": "1", "prop3": 2 }"""
-            |> Expect.parserError
+            let expected = [ "$.prop2", [], typeof<int>, "Expected Number, but got String.", Some "\"1\"" ]
+            let actual =
+                Parse.oneOf "disc" [ "a", a ]
+                |> Parser.parse """{ "disc": "a", "prop2": "1", "prop3": 2 }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Parse.oneOf "disc" [ "missing", Parse.int ]
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Parse.oneOf "disc" [ "missing", Parse.int ]
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when discriminator is not matched`` () =
-            Parse.oneOf "disc" [ "missing", Parse.int ]
-            |> Parser.parse """{ "disc": "a", "prop2": 1, "prop3": 2 }"""
-            |> Expect.parserError
+            let expected = [ "$.disc", [], typeof<int>, "Unknown discriminator 'a'.", Some "\"a\"" ]
+            let actual =
+                Parse.oneOf "disc" [ "missing", Parse.int ]
+                |> Parser.parse """{ "disc": "a", "prop2": 1, "prop3": 2 }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when discriminator is not found`` () =
-            Parse.oneOf "missing" [ "a", Parse.int ]
-            |> Parser.parse """{ "disc": "a", "prop2": 1, "prop3": 2 }"""
-            |> Expect.parserError
+            let expected = [ "$.missing", [], typeof<string>, "Missing required property.", None ]
+            let actual =
+                Parse.oneOf "missing" [ "a", Parse.int ]
+                |> Parser.parse """{ "disc": "a", "prop2": 1, "prop3": 2 }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should match discriminator name literally`` () =
-            Parse.oneOf "meta.type" [ "a", Prop.get "value" Parse.int ]
-            |> Parser.parse """{ "meta.type": "a", "value": 1 }"""
-            |> Expect.wantOk $"Expected %s{nameof Parse.oneOf} to succeed."
-            |> Expect.equal Msg.none 1
+            let expected = 1
+            let actual =
+                Parse.oneOf "meta.type" [ "a", Prop.get "value" Parse.int ]
+                |> Parser.parse """{ "meta.type": "a", "value": 1 }"""
+                |> Expect.wantOk $"Expected %s{nameof Parse.oneOf} to succeed."
+            Expect.equal Msg.none expected actual
 
         [<Fact>]
         let ``Should not treat discriminator name as a path`` () =
-            Parse.oneOf "meta.type" [ "a", Parse.int ]
-            |> Parser.parse """{ "meta": { "type": "a" } }"""
-            |> Expect.parserError
+            let expected = [ "$['meta.type']", [], typeof<string>, "Missing required property.", None ]
+            let actual =
+                Parse.oneOf "meta.type" [ "a", Parse.int ]
+                |> Parser.parse """{ "meta": { "type": "a" } }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when discriminator with period is not matched`` () =
-            Parse.oneOf "meta.type" [ "a", Parse.int ]
-            |> Parser.parse """{ "meta.type": "b" }"""
-            |> Expect.parserError
+            let expected = [ "$['meta.type']", [], typeof<int>, "Unknown discriminator 'b'.", Some "\"b\"" ]
+            let actual =
+                Parse.oneOf "meta.type" [ "a", Parse.int ]
+                |> Parser.parse """{ "meta.type": "b" }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when discriminator is not a string`` () =
-            Parse.oneOf "type" [ "a", Parse.int ]
-            |> Parser.parse """{ "type": 1 }"""
-            |> Expect.parserError
+            let expected = [ "$.type", [], typeof<string>, "Expected String, but got Number.", Some "1" ]
+            let actual =
+                Parse.oneOf "type" [ "a", Parse.int ]
+                |> Parser.parse """{ "type": 1 }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when name is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.oneOf} to throw." (fun () ->
+            let actual () =
                 let _:Parser<int> = Parse.oneOf null []
                 ()
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.oneOf} to throw." actual
 
         [<Fact>]
         let ``Should fail when discriminators are empty`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.oneOf} to throw." (fun () ->
+            let actual () =
                 let _:Parser<int> = Parse.oneOf "prop" []
                 ()
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.oneOf} to throw." actual
 
         [<Fact>]
         let ``Should fail when a discriminator is null`` () =
-            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.oneOf} to throw." (fun () ->
+            let actual () =
                 Parse.oneOf "prop" [ Unchecked.defaultof<string>, Parse.int ]
                 |> ignore
-            )
+            Expect.throwsT<ArgumentNullException> $"Expected %s{nameof Parse.oneOf} to throw." actual
 
         [<Fact>]
         let ``Should fail when discriminators are duplicated`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.oneOf} to throw." (fun () ->
+            let actual () =
                 Parse.oneOf "prop" [ "a", Parse.int; "a", Parse.int ]
                 |> ignore
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.oneOf} to throw." actual
 
     module Attempt =
 
@@ -2481,16 +3044,18 @@ module ParseTests =
         [<Fact>]
         let ``Should fail when all parsers fail`` () =
             let parser:Parser<int> = Parser.fail "msg"
-            Parse.attempt [ parser; parser; parser ]
-            |> Parser.parse """{ "prop2": 1, "prop3": 2 }"""
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Tried 3 parsers without success.", None ]
+            let actual =
+                Parse.attempt [ parser; parser; parser ]
+                |> Parser.parse """{ "prop2": 1, "prop3": 2 }"""
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when list is empty`` () =
-            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.attempt} to throw." (fun () ->
+            let actual () =
                 let _:Parser<int> = Parse.attempt []
                 ()
-            )
+            Expect.throwsT<ArgumentException> $"Expected %s{nameof Parse.attempt} to throw." actual
 
     module Nil =
 
@@ -2511,6 +3076,14 @@ module ParseTests =
                 |> Parser.parse "1"
                 |> Expect.wantOk $"Expected %s{nameof Parser.parse} to succeed."
             Expect.equal Msg.none expected actual
+
+        [<Fact>]
+        let ``Should fail when parsing fails`` () =
+            let expected = [ "$", [], typeof<int>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.nil Parse.int 1
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Option =
 
@@ -2534,9 +3107,11 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.option Parse.int
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Parse.option Parse.int
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
     module Catch =
 
@@ -2572,15 +3147,19 @@ module ParseTests =
         [<Fact>]
         let ``Should fail when validation fails`` () =
             let parser:Parser<byte> = Parse.refine Parse.byte (fun _ -> Error "msg")
-            parser
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<byte>, "msg", Some "1uy" ]
+            let actual =
+                parser
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.refine Parse.int Ok
-            |> Parser.parse "1.1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected an int number.", Some "1.1" ]
+            let actual =
+                Parse.refine Parse.int Ok
+                |> Parser.parse "1.1"
+            Expect.parserErrors expected actual
 
     module Verify =
 
@@ -2595,15 +3174,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when predicate returns false`` () =
-            Parse.verify Parse.byte (fun x -> x = 0uy) "msg"
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<byte>, "msg", Some "1uy" ]
+            let actual =
+                Parse.verify Parse.byte (fun x -> x = 0uy) "msg"
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.verify Parse.int (fun x -> x > 0) "msg"
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.verify Parse.int (fun x -> x > 0) "msg"
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Exact =
 
@@ -2618,15 +3201,19 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when values are not equal`` () =
-            Parse.exact Parse.byte 0uy
-            |> Parser.parse "1"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<byte>, "Expected 0uy, but got 1uy.", Some "1" ]
+            let actual =
+                Parse.exact Parse.byte 0uy
+                |> Parser.parse "1"
+            Expect.parserErrors expected actual
 
         [<Fact>]
         let ``Should fail when parsing fails`` () =
-            Parse.exact Parse.int 1
-            |> Parser.parse "true"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Number, but got Bool.", Some "true" ]
+            let actual =
+                Parse.exact Parse.int 1
+                |> Parser.parse "true"
+            Expect.parserErrors expected actual
 
     module Delay =
 
@@ -2844,9 +3431,11 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not an array`` () =
-            Parse.arrayLength
-            |> Parser.parse "{}"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Array, but got Object.", None ]
+            let actual =
+                Parse.arrayLength
+                |> Parser.parse "{}"
+            Expect.parserErrors expected actual
 
     module PropertyCount =
 
@@ -2861,6 +3450,8 @@ module ParseTests =
 
         [<Fact>]
         let ``Should fail when element is not an object`` () =
-            Parse.propertyCount
-            |> Parser.parse "[]"
-            |> Expect.parserError
+            let expected = [ "$", [], typeof<int>, "Expected Object, but got Array.", None ]
+            let actual =
+                Parse.propertyCount
+                |> Parser.parse "[]"
+            Expect.parserErrors expected actual

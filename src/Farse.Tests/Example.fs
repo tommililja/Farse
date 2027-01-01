@@ -174,7 +174,7 @@ module Example =
     [<Fact>]
     let ``Should parse and create example JSON string`` () =
         let expected =
-            Json.example
+            TestData.json
             |> Json.asString Indented
 
         let user =
