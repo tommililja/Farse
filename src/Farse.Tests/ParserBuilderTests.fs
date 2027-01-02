@@ -42,6 +42,21 @@ module ParserBuilderTests =
         Expect.parserErrors expected actual
 
     [<Fact>]
+    let ``Should short-circuit after failed if check`` () =
+        let expected = [ "$", [], typeof<unit>, "x was zero.", None ]
+        let actual =
+            parser {
+                let! x = Prop.get "x" Parse.int
+
+                if x = 0 then
+                    do! Error "x was zero."
+
+                return 10 / x
+            }
+            |> Parser.parse """{ "x": 0 }"""
+        Expect.parserErrors expected actual
+
+    [<Fact>]
     let ``Should collect errors with and!`` () =
         let expected = [
             "$.x", [], typeof<int>, "Missing required property.", None

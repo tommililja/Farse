@@ -16,9 +16,11 @@ module ParserBuilder =
 
         member inline _.Zero() = from ()
 
-        member inline _.Combine(a:Parser<unit>, b) = bind (fun () -> b) a
+        member inline _.Combine(a:Parser<unit>, [<InlineIfLambda>] fn) = bind fn a
 
-        member inline _.Delay([<InlineIfLambda>] fn) = fn ()
+        member inline _.Delay(fn) = fn
+
+        member inline _.Run([<InlineIfLambda>] fn) = fn ()
 
         member inline _.Bind(x, [<InlineIfLambda>] fn) = bind fn x
 
