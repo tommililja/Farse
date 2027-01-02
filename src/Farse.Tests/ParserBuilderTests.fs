@@ -42,7 +42,7 @@ module ParserBuilderTests =
         Expect.parserErrors expected actual
 
     [<Fact>]
-    let ``Should not run the code after a failed if check`` () =
+    let ``Should short-circuit after failed if check`` () =
         let expected = [ "$", [], typeof<unit>, "x was zero.", None ]
         let actual =
             parser {
